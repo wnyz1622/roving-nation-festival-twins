@@ -1,31 +1,71 @@
-/* ── phone/phone.css ── the audience phone page (also shown inside the screen's phone panel) */
-html,body{height:100%;background:#0b0b0b}
-body{display:flex;flex-direction:column;gap:10px;padding:18px 16px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
-body.ping{box-shadow:inset 0 0 0 2px var(--gold)}
-.ph-h{font-size:14px;letter-spacing:.2em;text-transform:uppercase}.ph-h small{display:block;font-size:12px;letter-spacing:.04em;text-transform:none;color:var(--mute);margin-top:3px}
-#phBody{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
-.ptabs{display:flex;gap:6px;margin-bottom:6px}.ptabs button{flex:1;justify-content:center!important;font-size:12px;padding:8px 6px}.ptabs button.on{background:var(--ink);color:#000}
-.ptabs .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);vertical-align:middle;margin-left:4px}
-.mr{border:1px solid #2a2a2a;border-radius:12px;padding:10px 12px}.mr.hi{border-color:var(--gold);background:rgba(236,162,55,.08)}
-.mr .mt{display:flex;justify-content:space-between;font-size:14px}.mr .mt b{font-weight:400}.mr .mt span{color:var(--gold)}.mr .mw{font-size:11px;color:#888;margin-top:4px;line-height:1.5}
-.pwait{padding:18px 6px;text-align:center;line-height:1.7;font-size:14px}.pwait b{font-weight:400}.pwait span{color:#888;font-size:12px}
+/* ── phone/phone.css ── the audience phone page (also shown inside the screen's phone panel)
+   STYLE: the SOURROOM menu — near-black ground, hard-edged boxes with 2px white rules, no rounded corners,
+   heavy black type on yellow #f5e400 / lilac #c99bd0 / white blocks, bilingual labels with the English in (brackets) */
+:root{--y:#fce907;--l:#d09acc;--w:#fff;--k:#000;--sky:#d8f4ff;--ground:#000;--num:"Arial Black","Arial",sans-serif} /* sampled from the menu image */
+html,body{height:100%;background:var(--ground)}
+body{display:flex;flex-direction:column;gap:12px;padding:18px 14px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
+body.ping{box-shadow:inset 0 0 0 3px var(--y)}
+small{font-family:Arial,sans-serif;font-weight:400}
+/* header: SOURROOM × wv logo (the svg is black, inverted to white here) */
+.ph-h{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--w)}
+.ph-sr{font:900 22px/1 Arial,"Noto Sans TC",sans-serif;letter-spacing:.02em;color:var(--y)}
+.ph-h i{font-style:normal;color:#777;font-size:16px}.ph-h img{height:22px;filter:invert(1)}
+#phBody{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0;padding-right:2px}
+button{border-radius:0;font-family:inherit}
+
+/* ── form ── calm: black ground, white text and inputs; yellow only for "you are here" (active question, chosen day, submit) */
+.qhead{display:flex;align-items:baseline;gap:6px;color:var(--w);font-size:19px;font-weight:700;padding:4px 0 12px}.qhead small{font-size:12px;color:#888}.qhead span{display:none}
+.q{border-top:1px solid #3a3a3a;padding:14px 0 16px}.q:first-child{border-top:0;padding-top:4px}
+.ql{display:flex;align-items:baseline;gap:8px;color:var(--w);font-size:17px;font-weight:700;line-height:1.25;margin-bottom:10px;transition:color .15s}
+.ql em{font:900 12px var(--num);font-style:normal;color:#666;transition:color .15s}.ql small{font-size:11px;color:#888}
+.q:focus-within .ql,.q:focus-within .ql em{color:var(--y)}
+.qb{display:flex;flex-direction:column;gap:8px}
+select,input[type=text],input[type=number]{font:700 16px "Noto Sans TC",Arial,sans-serif;color:var(--k);background:var(--w);border:0;border-radius:0;padding:10px;width:100%;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 10px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px}
+select:disabled{opacity:.45}
+input::placeholder{color:#777;font-weight:400}
+select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
+#phBody .days{display:flex;gap:0;border:1px solid #555}
+#phBody .days button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 4px;min-height:0;font:900 14px Arial,sans-serif;letter-spacing:.04em;background:var(--k);color:var(--w);border:0;border-right:1px solid #555}
+#phBody .days button:last-child{border-right:0}
+#phBody .days button em{font:400 10px Arial,sans-serif;font-style:normal;color:#aaa}
+#phBody .days button.on{background:var(--y);color:var(--k)}#phBody .days button.on em{color:#333}
+#phBody .dayfix{background:var(--y);color:var(--k);padding:8px 10px;font:900 15px Arial,sans-serif;text-align:center}#phBody .dayfix em{font:400 12px Arial,sans-serif;font-style:normal;margin-left:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#ccc;line-height:1.5}.chk.note{color:#888}
+.chk input{margin-top:3px;accent-color:var(--y)}.chk small{display:block;font-size:11px;color:#888;margin-top:2px}
+.err{color:#ff5a5a;font-size:13px;font-weight:700;min-height:1.2em;margin:10px 0 4px}
+/* big action bar (submit / submit another) */
+#phBody button.go{display:flex;align-items:baseline;gap:6px;width:100%;min-height:52px;padding:10px 14px;background:var(--y);color:var(--k);border:2px solid var(--w);font-size:22px;font-weight:900;letter-spacing:.04em;text-align:left;margin-bottom:8px;border:0}
+#phBody button.go small{font-size:12px;letter-spacing:0}#phBody button.go span{margin-left:auto;font-size:18px}
+#phBody button.go:active{background:var(--w)}
+
+/* ── portal ── */
+.ptabs{display:flex;border:2px solid var(--w);margin-bottom:10px}.ptabs button{flex:1;min-height:40px;font:900 13px Arial,"Noto Sans TC",sans-serif;letter-spacing:.04em;background:var(--k);color:var(--w);border:0}
+.ptabs button+button{border-left:2px solid var(--w)}.ptabs button.on{background:var(--w);color:var(--k)}
+.ptabs .dot{display:inline-block;width:8px;height:8px;background:var(--y);vertical-align:middle;margin-left:6px}
+.lab{font:900 13px Arial,sans-serif;letter-spacing:.08em;color:var(--y);margin:4px 0 6px}
+.mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k)}
+.mr .mt{display:flex;justify-content:space-between;font:900 16px Arial,sans-serif}.mr .mt span{color:var(--y)}.mr.hi .mt span{color:var(--k)}
+.mr .mw{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}.mr.hi .mw{color:#333}
+.pwait{border:2px solid var(--w);background:var(--k);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--y)}.pwait span{color:#999;font-size:12px}
+
 /* drink card: SOURROOM menu look — hard-edged blocks, flavour colour --fc (yellow classic / lilac juniper) */
-.pdrink{margin:8px 0 10px;border:2px solid #f2f2f2;border-radius:14px;overflow:hidden;text-align:center;background:#000;flex:none}
-.pdrink .k{display:flex;justify-content:space-between;padding:8px 12px;background:#f2f2f2;color:#000;font-size:10px;letter-spacing:.25em;text-transform:uppercase;font-weight:400}.pdrink .k span{letter-spacing:.08em}
-.pd-row{display:flex;align-items:stretch;border-top:2px solid #f2f2f2}
-.pd-n{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:#000;color:var(--fc);font:700 30px/1 Arial,sans-serif}
-.pd-name{flex:1;background:var(--fc);color:#000;text-align:left;padding:8px 12px}.pd-name b{display:block;font-size:26px;font-weight:400;letter-spacing:.06em;line-height:1.2}.pd-name small{font:12px Arial,sans-serif}
-.pd-art{background:#fff;padding:10px;border-top:2px solid #f2f2f2}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
-.pd-price{display:flex;border-top:2px solid #f2f2f2;background:#f2f2f2;color:#000;text-align:left}.pd-price span{flex:1;padding:6px 12px;font-size:16px;font-weight:400}.pd-price em{font:11px Arial,sans-serif;color:#555;margin-left:4px}
-.pd-price b{flex:none;width:76px;border-left:2px solid #000;display:flex;align-items:center;justify-content:center;font:700 20px Arial,sans-serif}
-.pd-price.foam{background:#d9f0fb;border-top-color:#000}
-.pdrink .w{font-size:12px;color:#aaa;padding:10px 12px 0}.pdrink .s{font-size:11px;color:#ddd;padding:6px 12px 12px}
-#phBody .days{display:flex;gap:6px}#phBody .days button{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;font-size:12px;letter-spacing:.12em}#phBody .days button em{font-size:10px;letter-spacing:0}#phBody .days button.on{background:var(--ink);color:#000}#phBody .days button.on em{color:#555}
-#phBody .dayfix{border:1px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:12px;letter-spacing:.12em;text-align:center}#phBody .dayfix em{font-style:normal;color:var(--mute);margin-left:8px;letter-spacing:0}
-#phBody .lab{font-size:10px;letter-spacing:.25em;color:#777;text-transform:uppercase;margin:10px 2px 2px}
-#phBody button{border-radius:12px;text-align:left;display:flex;justify-content:space-between;gap:8px}
-#phBody button em{font-style:normal;color:#777;font-size:11px}
-select,input[type=text],input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:10px;width:100%}
-.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#aaa;line-height:1.5}
-.chk input{margin-top:3px}
-.err{color:var(--ac);font-size:12px;min-height:1em}
+.pdrink{margin:0 0 12px;border:2px solid var(--w);overflow:hidden;text-align:center;background:var(--k);flex:none}
+.pdrink .k{display:flex;justify-content:space-between;padding:8px 12px;background:var(--w);color:var(--k);font-size:13px;font-weight:700}.pdrink .k span{font:900 13px Arial,sans-serif}
+.pd-row{display:flex;align-items:stretch;border-top:2px solid var(--w)}
+.pd-n{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:var(--k);color:var(--fc);font:900 30px/1 var(--num)}
+.pd-name{flex:1;background:var(--fc);color:var(--k);text-align:left;padding:8px 12px}.pd-name b{display:block;font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.2}.pd-name small{font-size:12px}
+.pdrink.inv .pd-n{background:var(--fc);color:var(--k);border-right:2px solid var(--w)}.pdrink.inv .pd-name{background:var(--k);color:var(--fc)}
+.pd-art{background:#fff;padding:10px;border-top:2px solid var(--w)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
+.pd-price{display:flex;border-top:2px solid var(--w);background:var(--w);color:var(--k);text-align:left}.pd-price span{flex:1;padding:6px 12px;font-size:17px;font-weight:700}.pd-price em{font:11px Arial,sans-serif;font-style:normal;color:#555;margin-left:4px}
+.pd-price b{flex:none;width:76px;border-left:2px solid var(--k);display:flex;align-items:center;justify-content:center;font:900 22px var(--num)}
+.pd-price.foam{background:var(--sky);border-top-color:var(--k)}
+.pdrink .k small{font-size:11px;margin-right:auto;margin-left:6px;color:#444}
+/* find-a-number box + the link to it under the form */
+.find{display:flex;align-items:stretch;border:2px solid var(--w);margin:0 0 10px;background:var(--w)}
+.find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num);border-right:2px solid var(--k)}
+.find input[type=text]{font:900 20px var(--num);letter-spacing:.06em}
+.find input::placeholder{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
+#phBody button.look{background:none;border:0;color:#bbb;font-size:13px;text-decoration:underline;padding:6px 0 14px;text-align:left}
+#phBody button.look small{font-size:11px}
+#fList .qhead+*{margin-top:10px}

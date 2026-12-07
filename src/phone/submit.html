@@ -1,25 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-role="phone">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RNF 加入</title>
+<title>Roving Nation Festival</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
 /*#include shared/base.css*/
 /*#include phone/phone.css*/
 </style>
 </head>
 <body>
-<div class="ph-h">RNF 加入 <small>drop your taste into the archive</small></div>
+<div class="ph-h"><span class="ph-sr">SOURROOM 酸室</span><i>×</i><img src="assets/wv_black.svg" alt="whnvr"></div><!-- swap the SOURROOM text for its logo when we have the file -->
 <div id="phBody"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 {
 /*#include shared/util.js*/
 /*#include shared/config.js*/
 /*#include shared/lineup.js*/
 /*#include shared/rules.js*/
+/*#include shared/firebase-config.js*/
 /*#include shared/bus.js*/
 /*#include phone/phone.js*/
 }

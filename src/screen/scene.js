@@ -2,9 +2,14 @@
 const V=THREE.Vector3;
 const RAD=36;
 const rdir=r=>{const u=r()*2-1,a=r()*6.283,q=Math.sqrt(1-u*u);return new V(q*Math.cos(a),u*.7,q*Math.sin(a));};
-// each band gets a spot in space (days spread left → right) and one anchor per song
-bands.forEach(b=>{b.profiles=[];const q=rng(b.i*7919+11),rv=RAD*.62*Math.cbrt(.12+.88*q()),a=q()*6.283,u=q()*2-1,w=Math.sqrt(1-u*u);
- b.center=new V((b.day-2)*RAD*.66+Math.cos(a)*w*rv*.8,u*rv*.6,Math.sin(a)*w*rv);b.anchors=b.songs.map(()=>b.center.clone().addScaledVector(rdir(q),4.5+q()*1.5));});
+// layout: the festival is the hub at (0,0,0). Bands sit on a disc around it facing the overview camera (+z):
+// each day takes a third of the circle, each band a random distance from the hub. Listeners scatter around
+// their band (one anchor per song), so every listener has their own spot and bands still cluster.
+const HUB=new V(0,0,0);
+{const perDay=[0,0,0,0],slot=bands.map(b=>perDay[b.day]++);
+ bands.forEach(b=>{b.profiles=[];const q=rng(b.i*7919+11),n=perDay[b.day],k=slot[b.i];
+  const ang=((b.day-1)+(k+.5)/n)/3*Math.PI*2+(q()-.5)*.3,r=RAD*(.3+.7*Math.sqrt(q()));
+  b.center=new V(Math.cos(ang)*r,Math.sin(ang)*r,(q()-.5)*RAD*.4);b.anchors=b.songs.map(()=>b.center.clone().addScaledVector(rdir(q),4.5+q()*1.5));});}
 
 // text ring texture: the line repeats around the ring like the reference
 function ringTex(text,col='rgba(236,230,216,.95)',h=56,blur=0,scale=1){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=h*.56;g.font=`300 ${fs}px ${FONT}`;
@@ -33,7 +38,9 @@ function resize(){const d=Math.min(1.5,devicePixelRatio||1);R.setSize(innerWidth
 addEventListener('resize',resize);resize();
 scene.add(new THREE.AmbientLight(0xffffff,.32));const key=new THREE.DirectionalLight(0xffffff,1.05);scene.add(key);const rim=new THREE.DirectionalLight(0xeca237,.35);rim.position.set(0,-1,0);scene.add(rim);
 const items=[];
-function addItem(o){o.mesh=new THREE.Group();o.mesh.position.copy(o.base);o.ph=Math.random()*6.28;o.scale=1;o.rings=o.rings||[];scene.add(o.mesh);items.push(o);return o;}
+// drift: each item wanders on its own slow path around its home spot (two sine layers per axis, random speeds)
+const DRIFT=1.1;
+function addItem(o){o.mesh=new THREE.Group();o.mesh.position.copy(o.base);o.ph=Math.random()*6.28;o.dv=Array.from({length:6},()=>.06+Math.random()*.16);o.dp=Array.from({length:6},()=>Math.random()*6.28);o.scale=1;o.rings=o.rings||[];scene.add(o.mesh);items.push(o);return o;}
 
 const glassEnv=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);
  q.addColorStop(0,'#3a3f48');q.addColorStop(.45,'#0c0d10');q.addColorStop(.55,'#050506');q.addColorStop(1,'#1a1c20');g.fillStyle=q;g.fillRect(0,0,512,256);
@@ -76,3 +83,9 @@ bands.forEach(b=>{b.item=addItem({band:b,platform:true,size:1,rad:.9,hw:.42,hh:.
 const MAXE=4000,eGeo=new THREE.BufferGeometry();eGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setDrawRange(0,0);
 const eLines=new THREE.LineSegments(eGeo,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false}));eLines.renderOrder=-1;scene.add(eLines);
 const EDGES=[];const DIM=new THREE.Color(0x262626),MID=new THREE.Color(0x8a8a8a),HOT=new THREE.Color(0xece6d8),TWIN=new THREE.Color(0xeca237);
+
+// hub + spokes: every listener wired to the centre (the festival), network-map style.
+// faint all the time, bright in the overview view (opacity is animated in director.js)
+const MAXS=1000,sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXS*6),3));sGeo.setDrawRange(0,0);
+const sMat=new THREE.LineBasicMaterial({color:0xece6d8,transparent:true,opacity:.035,depthWrite:false});
+const spokes=new THREE.LineSegments(sGeo,sMat);spokes.renderOrder=-2;spokes.frustumCulled=false;scene.add(spokes);

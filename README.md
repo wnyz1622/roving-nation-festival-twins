@@ -29,7 +29,7 @@ All JS files of one page share one scope (they are pasted into one `<script>` bl
 ```
 shared/                     used by both pages
   util.js     rng, lerp, clamp, esc, who (#0042)
-  config.js   DAYS, SIGNS, CITIES, GENRE, DRINKS / PAIR / NOTE, NEON / INK band colours
+  config.js   DAYS, SIGNS, CITIES, GENRE, DRINKS / PAIR, NEON / INK band colours
   lineup.js   bands[] from lineup.json (+ bandByKey)
   rules.js    score / reasons / MATCH_MIN, drinkOf, bothReveal, cleanSubmission (input rules)
   bus.js      phone ↔ screen transport. ← the only file to change for Firebase
@@ -39,7 +39,7 @@ screen/
   screen.css
   scene.js    three.js: band positions, renderer, diamond shader, makeDiamond, lines
   archive.js  profiles[], addProfile, retire (MAXP), demo crowd, bestMatch
-  ticker.js   跑馬燈 marquee, QR placeholder
+  ticker.js   跑馬燈 marquees (bottom announcements, top SOURROOM menu) and the live log
   matchcard.js  match overlay card, detection-box labels, sends matches to phones
   director.js   state machine, phone input, operator buttons, render loop
 phone/
@@ -66,12 +66,12 @@ Message shapes are documented at the top of `bus.js`.
 | `const GENRE=` | config.js | band → genre bucket (used for matching + drinks) |
 | `function score(` / `reasons(` / `MATCH_MIN` | rules.js | match % rules (same band 70, same band+song 100, same genre 55, +10 same day). Match shown at ≥65 |
 | `cleanSubmission` | rules.js | input rules (ranges, age, handle format) — phone and screen both use it |
-| `BAR` / `FLAVOURS` / `TEMPS` / `NOTE` | config.js | SOURROOM 酸室 menu: 2 flavours × cold/hot = 4 drinks, prices, yogurt-foam add-on, character art |
+| `BAR` / `FLAVOURS` / `TEMPS` | config.js | SOURROOM 酸室 menu: 2 flavours × cold/hot = 4 drinks, prices, yogurt-foam add-on, character art |
 | `FLAVOUR_OF` / `TEMP_OF` | config.js | pairing: band genre → flavour (classic or juniper), star-sign element → cold or hot |
 | `function drinkCard(` | phone.js | the drink card on the phone (menu-style blocks + character) |
 | `const SIGNCOL=` / `AGECOL=` / `cityCol` | scene.js | diamond gradient colours (top sign / middle age / bottom city). Only matched diamonds show it |
 | `const GLASS=` + shader in `glassMat` | scene.js | diamond looks (button cycles; default `gradient`) |
-| `const SKIES=` | director.js | background skies (night / sunset / sunrise / forest) |
+| `--bg` / `const BG=` | screen.css / director.js | background colour (#29282B) and matching fog — keep both the same |
 | `const NEON=` / `INK=` | config.js | band colours for detection boxes and match card |
 | `function drawCard(` / `cardShape(` | matchcard.js | stepped fill-shape match card + decode text animation |
 | `function labelOf(` | matchcard.js | cached detection-box tag (song / band / city / age / sign) |
@@ -79,9 +79,12 @@ Message shapes are documented at the top of `bus.js`.
 | `function showForm(` / `renderPortal(` | phone.js | phone form and portal (you / matches) |
 | `const MAXP=` | archive.js | max listeners on screen before oldest demo ones retire (perf) |
 | `crowdT+=dt)>11` | director.js | auto-crowd interval (fake arrivals so the screen never sits idle) |
-| `const DUR=` | director.js | state machine timing: drift / arrival / match / next-up |
+| `const DUR=` | director.js | state machine timing: drift / arrival / match / next-up / overview. Overview runs every 3rd break |
+| `const HUB=` + layout block | scene.js | network layout: bands on a disc around the hub (each day a third of the circle, random distance), listeners around their band |
+| `sMat.opacity` | director.js | hub → listener spoke brightness (faint normally, bright in overview) |
+| `const DRIFT=` | scene.js | how far each diamond wanders around its spot |
 
-Ops buttons (top right): sky, diamond look, phone view, drift, up next, demo match, auto crowd. Right arrow key = advance.
+Ops buttons (top right): diamond look, phone view, drift, up next, overview, demo match, auto crowd. Right arrow key = advance.
 
 `lineup.json` format: `{ data: [[bandKey, [songs…]], …], lineup: [[day1 keys], [day2 keys], [day3 keys]], disp: { bandKey: "display name" } }`
 
@@ -93,10 +96,13 @@ Ops buttons (top right): sky, diamond look, phone view, drift, up next, demo mat
 - Runs with zero audience input (auto crowd) and fully offline except Google Fonts (see below).
 
 ## Before the show
-- [ ] **Backend**: swap `src/shared/bus.js` from local mode to Firebase (the mapping is in its header comment). Add database rules that mirror `cleanSubmission`. Only run one screen at a time (each screen hands out #numbers).
-- [ ] Real QR codes for `submit.html?day=1|2|3` (screen shows a placeholder pattern).
+- [x] **Backend**: `src/shared/bus.js` talks to Firebase (`?bus=local` for offline testing); rules in `database.rules.json`.
+- [ ] Publish the latest `database.rules.json` in the Firebase console (Realtime Database → Rules). Only run one screen at a time (each screen hands out #numbers).
+- [ ] Test phone → screen on a real phone; clear test data in the console before 12/11.
+- [ ] Live link: host the built pages (built files are gitignored, so GitHub Pages needs a build step).
+- [ ] Printed QR codes for `submit.html?day=1|2|3` (not shown on the screen).
 - [ ] **Fonts offline**: download Noto Sans TC (200/300/400) into `lib/` and swap the Google Fonts `<link>` in both pages.
-- [ ] **Drink art**: `assets/drinks/classic-lemon.png` and `juniper.png` are crops from a phone screenshot. Swap in the original files from SOURROOM (same names, transparent PNG ideal). Confirm the genre → flavour split and drink notes with them.
+- [ ] **Drink art**: `assets/drinks/classic-lemon.png` and `juniper.png` are crops from a phone screenshot. Swap in the original files from SOURROOM (same names, transparent PNG ideal). Confirm the genre → flavour split with them.
 - [ ] Deploy `assets/` next to `index.html` / `submit.html` (the phone loads the characters from there).
 - [ ] Song lists for 荒鳴 Wild Cry and 船山哲 (currently "任何一首 any song").
 - [ ] Handle moderation (blocklist) before handles hit the big screen.

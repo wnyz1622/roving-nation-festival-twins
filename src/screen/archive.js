@@ -1,8 +1,8 @@
 // ── screen/archive.js ── every listener on screen: add, retire, demo crowd, best match
 // profile: { id, sid, band, song, city, age, sign, social, reveal, real, twins[], target, item }
 //   real = came from a phone (bigger diamond, retired last). Demo/auto-crowd listeners have real:false.
-const profiles=[];let nextId=1;
-function addProfile(d){const p={id:nextId++,sid:d.sid||null,band:d.band,song:d.song,city:d.city,age:d.age,sign:d.sign,social:d.social||null,reveal:!!d.reveal&&d.age>=18,real:!!d.real,twins:[]};
+const profiles=[];let nextId=9001; /* demo / auto-crowd listeners are #9001+; real phone listeners get #0001+ (see director.js) */
+function addProfile(d){const p={id:d.id||nextId++,sid:d.sid||null,band:d.band,song:d.song,city:d.city,age:d.age,sign:d.sign,social:d.social||null,reveal:!!d.reveal&&d.age>=18,real:!!d.real,twins:[]};
  const q=rng(p.id*977+5),a=p.band.anchors[p.song];p.target=a.clone().addScaledVector(rdir(q),1.2+q()*2.4);
  p.item=makeDiamond(p);
  const prev=[...p.band.profiles].reverse().find(o=>o.song===p.song);{const ps=p.band.profiles;if(ps.length)EDGES.push({a:ps[Math.floor(rng(p.id*3+1)()*ps.length)].item,b:p.item,band:p.band,kind:1});}if(prev)EDGES.push({a:prev.item,b:p.item,band:p.band,kind:2});

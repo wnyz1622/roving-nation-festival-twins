@@ -35,7 +35,7 @@ const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createEl
  g.font=`500 ${f1}px Arial,${FONT}`;const w1=g.measureText(l1).width;g.font=`400 ${f2}px Arial,${FONT}`;const w2=g.measureText(l2).width;
  g.font=`300 ${f2}px ${FONT}`;const info=[cityOf(p.city),String(p.age),signOf(p.sign)],wi=Math.max(...info.map(t=>g.measureText(t).width));
  const tw=Math.ceil(Math.max(w1,w2)+pad*2),th=Math.ceil(f1+f2+pad*2+3*LS);c.width=Math.max(tw,Math.ceil(wi+pad*2));c.height=Math.ceil(th+pad+3*f2*1.6);
- g.textBaseline='top';g.fillStyle=col;g.fillRect(0,0,tw,th);g.fillStyle='#000';g.font=`500 ${f1}px Arial,${FONT}`;g.fillText(l1,pad,pad);g.font=`400 ${f2}px Arial,${FONT}`;g.fillText(l2,pad,pad+f1+3*LS);
+ g.textBaseline='top';g.fillStyle=col;g.fillRect(0,0,tw,th);g.fillStyle=p.band.ink;g.font=`500 ${f1}px Arial,${FONT}`;g.fillText(l1,pad,pad);g.font=`400 ${f2}px Arial,${FONT}`;g.fillText(l2,pad,pad+f1+3*LS);
  g.font=`300 ${f2}px ${FONT}`;g.fillStyle=col;info.forEach((t,i)=>g.fillText(t,pad,th+pad+i*f2*1.6));return p.lbl={c,th};}
 function boxFace(el,p){el.style.setProperty('--c',p.band.col);el.style.setProperty('--k',p.band.ink);el.innerHTML='<canvas class="cv"></canvas><div class="so"></div>';const cv=el.querySelector('canvas'),t0=performance.now();
  const run=()=>{const t=(performance.now()-t0)/1000;drawCard(cv,p,t);if(t<1.6)requestAnimationFrame(run);else drawCard(cv,p);};run();}
@@ -48,7 +48,7 @@ let mTimers=[];
 function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
  BUS.publishMatch(publicMatch(a,b,s));
  boxFace(document.getElementById('mA'),a);boxFace(document.getElementById('mB'),b);
- scramble(document.getElementById('mWhy'),reasons(a,b).join('  ·  '),900,1300);scramble(document.querySelector('#match .k'),'festival twins · 同頻旅人',600,1100);const pe=document.getElementById('mPct');pe.innerHTML='0%';
+ scramble(document.getElementById('mWhy'),reasons(a,b).join('  ·  '),900,1300);scramble(document.querySelector('#match .k'),'festival twins',600,1100);const pe=document.getElementById('mPct');pe.innerHTML='0%';
  mEl.classList.add('on');const t0=performance.now();const up=()=>{const k=clamp((performance.now()-t0)/1400,0,1);pe.innerHTML=Math.round(s*ease(k))+'%<small>MATCH</small>';if(k<1&&mEl.classList.contains('on'))requestAnimationFrame(up);};mTimers.push(setTimeout(up,500));
  if(bothReveal(a,b))mTimers.push(setTimeout(()=>{[['mA',a],['mB',b]].forEach(([id,p])=>{const so=document.querySelector('#'+id+' .so');so.innerHTML='<small>find me</small><span></span>';scramble(so.querySelector('span'),p.social);});},3000));
  a.twins.push(b);b.twins.push(a);EDGES.push({a:a.item,b:b.item,band:a.band,kind:3});
