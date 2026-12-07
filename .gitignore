@@ -1,0 +1,8 @@
+.DS_Store
+
+# built by build.py from src/ + data/ — never commit, never edit by hand
+/index.html
+/submit.html
+
+# pre-split single-file version (kept locally for reference; git history replaces it)
+/src/_legacy/

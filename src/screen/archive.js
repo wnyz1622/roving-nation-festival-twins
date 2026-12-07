@@ -1,0 +1,19 @@
+// ── screen/archive.js ── every listener on screen: add, retire, demo crowd, best match
+// profile: { id, sid, band, song, city, age, sign, social, reveal, real, twins[], target, item }
+//   real = came from a phone (bigger diamond, retired last). Demo/auto-crowd listeners have real:false.
+const profiles=[];let nextId=1;
+function addProfile(d){const p={id:nextId++,sid:d.sid||null,band:d.band,song:d.song,city:d.city,age:d.age,sign:d.sign,social:d.social||null,reveal:!!d.reveal&&d.age>=18,real:!!d.real,twins:[]};
+ const q=rng(p.id*977+5),a=p.band.anchors[p.song];p.target=a.clone().addScaledVector(rdir(q),1.2+q()*2.4);
+ p.item=makeDiamond(p);
+ const prev=[...p.band.profiles].reverse().find(o=>o.song===p.song);{const ps=p.band.profiles;if(ps.length)EDGES.push({a:ps[Math.floor(rng(p.id*3+1)()*ps.length)].item,b:p.item,band:p.band,kind:1});}if(prev)EDGES.push({a:prev.item,b:p.item,band:p.band,kind:2});
+ p.band.profiles.push(p);profiles.push(p);if(profiles.length>MAXP)retire();return p;}
+// keep the screen light: past MAXP listeners the oldest demo ones leave (real phone submissions stay longest)
+const MAXP=320;
+function retire(){const busy=new Set([cur.item,st.p&&st.p.item,st.a&&st.a.item,st.b&&st.b.item]);const v=profiles.find(q=>!q.real&&!busy.has(q.item))||profiles.find(q=>!busy.has(q.item));if(!v)return;
+ const it=v.item;scene.remove(it.mesh);it.mat.dispose();items.splice(items.indexOf(it),1);profiles.splice(profiles.indexOf(v),1);v.band.profiles.splice(v.band.profiles.indexOf(v),1);
+ for(let i=EDGES.length-1;i>=0;i--)if(EDGES[i].a===it||EDGES[i].b===it)EDGES.splice(i,1);queue=queue.filter(q=>q!==v);v.lbl=null;}
+function randomProfile(r=Math.random){const b=bands[Math.floor(Math.pow(r(),1.6)*NB)%NB];return{band:b,song:Math.floor(Math.pow(r(),1.8)*b.songs.length),city:Math.floor(Math.pow(r(),1.4)*CITIES.length),age:18+Math.floor(Math.pow(r(),1.3)*22),sign:Math.floor(r()*12),
+ social:r()<.55?'@demo_listener_'+String(Math.floor(r()*900)+100):null,reveal:true};}
+// 150 demo listeners at startup so the screen is never empty
+{const q=rng(2026);for(let i=0;i<150;i++)addProfile(randomProfile(q));}
+function bestMatch(p){let best=null,bs=-1;for(const o of profiles){if(o===p||o.age<18||p.age<18)continue;const s=score(p,o);if(s>bs){bs=s;best=o;}}return{o:best,s:bs};}
