@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "submissions": {
+      ".read": "auth != null && auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1'",
+      "$key": {
+        ".write": "auth != null && (auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1' || (!data.exists() && (!root.child('last').child(auth.uid).exists() || now - root.child('last').child(auth.uid).val() > 15000)))",
+        ".validate": "newData.hasChildren(['sid', 'day', 'band', 'song', 'city', 'age', 'sign', 'reveal', 'uid', 'ts'])",
+        "sid":    { ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 40" },
+        "day":    { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3" },
+        "band":   { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+        "song":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60" },
+        "city":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 18" },
+        "age":    { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 99" },
+        "sign":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11" },
+        "social": { ".validate": "newData.isString() && newData.val().matches(/^@[a-z0-9._]{2,30}$/) && newData.parent().child('age').val() >= 18" },
+        "reveal": { ".validate": "newData.isBoolean()" },
+        "uid":    { ".validate": "newData.val() === auth.uid || auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1'" },
+        "ts":     { ".validate": "auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1' || (newData.val() === now && newData.parent().parent().parent().child('last').child(auth.uid).val() === now)" },
+        "id":     { ".validate": "auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1' && newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "last": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.val() === now"
+      }
+    },
+    "joined": {
+      "$sid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1'"
+      }
+    },
+    "matches": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1'"
+    }
+  }
+}

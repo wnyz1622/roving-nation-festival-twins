@@ -5,7 +5,7 @@
 // city, age and star sign are identity flavour on the ring — they never change the score
 const MATCH_MIN=65;
 function score(a,b){if(a.band===b.band)return a.song===b.song?100:70;const day=a.band.day===b.band.day?10:0;return (a.band.genre===b.band.genre?55:20)+day;}
-function reasons(a,b){const r=[];if(a.band===b.band){r.push('both heading to '+a.band.mono);if(a.song===b.song)r.push('both recommend '+a.band.songs[a.song]);}
+function reasons(a,b){const r=[];if(a.band===b.band)r.push('both like '+a.band.mono+(a.song===b.song?' - '+a.band.songs[a.song]:''));
  else{if(a.band.genre===b.band.genre)r.push('both into '+a.band.genre);if(a.band.day===b.band.day)r.push('same day');r.push(a.band.mono+' × '+b.band.mono);}return r;}
 // drink = flavour from the band's genre + cold/hot from the star sign's element → a DRINKS key like 'juniper-hot'
 const drinkOf=p=>(FLAVOUR_OF[p.band.genre]||'classic')+'-'+TEMP_OF[SIGNS[p.sign][2]];
