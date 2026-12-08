@@ -104,7 +104,6 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - [ ] **Fonts offline**: download Noto Sans TC (200/300/400) into `lib/` and swap the Google Fonts `<link>` in both pages.
 - [ ] **Drink art**: `assets/drinks/classic-lemon.png` and `juniper.png` are crops from a phone screenshot. Swap in the original files from SOURROOM (same names, transparent PNG ideal). Confirm the genre → flavour split with them.
 - [ ] Fill in the SOURROOM intro and team names: `PROMO` in `src/shared/config.js` (top marquee on the screen).
-- [ ] SOURROOM logo file into `assets/`, then swap it in for the yellow "SOURROOM 酸室" text in the phone header.
 - [ ] **Top 10 songs per band** from Spotify into `data/lineup.json` (each band's song list, most popular first; the phone adds "其他 other" itself). Includes 荒鳴 Wild Cry and 船山哲 (currently "任何一首 any song").
 - [ ] Re-publish `database.rules.json` after the two-song change (new fields `band2`, `song2`, `other`, `other2`). Clear old test submissions.
 - [ ] Moderation (blocklist) for IG handles and typed-in "other" song names before they hit the big screen.

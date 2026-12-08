@@ -27,7 +27,7 @@ canvas{display:block;position:fixed;inset:0}
 #promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:var(--ink);color:#000;overflow:hidden;display:flex;align-items:center;z-index:2}
 #promoTrack{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;font-size:17px;letter-spacing:.04em;animation:promoRoll 60s linear infinite}
 #promoTrack small{font:13px Arial,sans-serif;color:#555}#promoTrack b{font:900 19px var(--num,Arial);margin-left:4px}
-.pm,.pm-sep{flex:none}.pm-logo{height:17px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
+.pm,.pm-sep{flex:none}.pm-sr{height:17px;vertical-align:middle} /* same height as .pm-logo */.pm-logo{height:17px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
 .pm-sep{margin:0 1.6em;color:#000;opacity:.5}
 .pm-d em{font:900 14px Arial,sans-serif;font-style:normal;display:inline-block;vertical-align:middle;min-width:1.6em;text-align:center;background:var(--fc);color:#000;border:1.5px solid #000;margin-right:6px;padding:0 3px}
 @keyframes promoRoll{to{transform:translateX(-50%)}}
