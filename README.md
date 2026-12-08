@@ -1,7 +1,7 @@
 # RNF Listener Archive
 
 Interactive main-screen visual for Roving Nation Festival (12/11–12/13, Taichung).
-Audience scan a QR, pick the band they're here for, a song, city, star sign and age. Each answer becomes a diamond in a 3D archive. Taste-based matching finds "festival twins", and every submission gets a drink pairing.
+Audience scan a QR, pick one or two songs (band + song from its top-10 list, or type in another), city, star sign and age. Each answer becomes a diamond in a 3D archive. Taste-based matching finds "festival twins", and every submission gets a drink pairing.
 
 ## Run
 
@@ -64,7 +64,7 @@ Message shapes are documented at the top of `bus.js`.
 | search | file | controls |
 |---|---|---|
 | `const GENRE=` | config.js | band → genre bucket (used for matching + drinks) |
-| `function score(` / `reasons(` / `MATCH_MIN` | rules.js | match % rules (same band 70, same band+song 100, same genre 55, +10 same day). Match shown at ≥65 |
+| `function score(` / `reasons(` / `MATCH_MIN` | rules.js | match % rules: 2 shared songs 98, 1 shared typed-in song 88, 1 shared listed song 78 (= MATCH_MIN); no shared song is no match (2 shared bands 66, 1 shared band 55). Match shown at ≥65 |
 | `cleanSubmission` | rules.js | input rules (ranges, age, handle format) — phone and screen both use it |
 | `BAR` / `FLAVOURS` / `TEMPS` | config.js | SOURROOM 酸室 menu: 2 flavours × cold/hot = 4 drinks, prices, yogurt-foam add-on, character art |
 | `FLAVOUR_OF` / `TEMP_OF` | config.js | pairing: band genre → flavour (classic or juniper), star-sign element → cold or hot |
@@ -99,11 +99,13 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - [x] **Backend**: `src/shared/bus.js` talks to Firebase (`?bus=local` for offline testing); rules in `database.rules.json`.
 - [ ] Publish the latest `database.rules.json` in the Firebase console (Realtime Database → Rules). Only run one screen at a time (each screen hands out #numbers).
 - [ ] Test phone → screen on a real phone; clear test data in the console before 12/11.
-- [ ] Live link: host the built pages (built files are gitignored, so GitHub Pages needs a build step).
-- [ ] Printed QR codes for `submit.html?day=1|2|3` (not shown on the screen).
+- [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
+- [ ] Print one QR code for the phone link `.../submit.html` (no `?day=`: the form picks today's day itself, so the same QR works all 3 days).
 - [ ] **Fonts offline**: download Noto Sans TC (200/300/400) into `lib/` and swap the Google Fonts `<link>` in both pages.
 - [ ] **Drink art**: `assets/drinks/classic-lemon.png` and `juniper.png` are crops from a phone screenshot. Swap in the original files from SOURROOM (same names, transparent PNG ideal). Confirm the genre → flavour split with them.
-- [ ] Deploy `assets/` next to `index.html` / `submit.html` (the phone loads the characters from there).
-- [ ] Song lists for 荒鳴 Wild Cry and 船山哲 (currently "任何一首 any song").
-- [ ] Handle moderation (blocklist) before handles hit the big screen.
+- [ ] Fill in the SOURROOM intro and team names: `PROMO` in `src/shared/config.js` (top marquee on the screen).
+- [ ] SOURROOM logo file into `assets/`, then swap it in for the yellow "SOURROOM 酸室" text in the phone header.
+- [ ] **Top 10 songs per band** from Spotify into `data/lineup.json` (each band's song list, most popular first; the phone adds "其他 other" itself). Includes 荒鳴 Wild Cry and 船山哲 (currently "任何一首 any song").
+- [ ] Re-publish `database.rules.json` after the two-song change (new fields `band2`, `song2`, `other`, `other2`). Clear old test submissions.
+- [ ] Moderation (blocklist) for IG handles and typed-in "other" song names before they hit the big screen.
 - [ ] Test on the actual show machine + projector/LED resolution; tune `MAXP` and pixel ratio (`setPixelRatio(Math.min(1.5,…))`).

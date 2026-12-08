@@ -5,22 +5,21 @@
 const DUR={drift:12,arrival:4.5,match:10,nextup:9,overview:16};let breaks=0;
 let st={mode:'drift',t:0,dur:DUR.drift},queue=[];
 function setMode(mode,o={}){if(st.mode==='match')hideMatch();st={mode,t:0,dur:DUR[mode],...o};
- if(mode==='nextup'){boardI=(boardI+1)%NB;st.band=bands[boardI];announce('on stage',`${esc(st.band.mono)}  <i>· ${st.band.profiles.length} listeners here for them</i>`,'n');}
+ if(mode==='nextup'){boardI=(boardI+1)%NB;st.band=bands[boardI];}
  if(mode==='match')showMatch(st.a,st.b,st.s);
- if(mode==='overview')announce('overview',`${profiles.length} listeners  <i>· ${NB} bands · all connected to the festival</i>`,'n');
  if(mode==='arrival'){const p=st.p,fw=new V();cam.getWorldDirection(fw);p.item.from=cam.position.clone().addScaledVector(fw,6);p.item.mesh.position.copy(p.item.from);p.item.fly=0;
   st.dir=p.target.clone().sub(p.band.center).normalize().multiplyScalar(.5).add(cam.position.clone().sub(p.target).normalize()).normalize();}}
 function advance(){if(queue.length){const p=queue.shift();return setMode('arrival',{p});}
  if(st.mode==='drift')return setMode(++breaks%3===0?'overview':'nextup');setMode('drift');}
 // the single entry point for a new listener (phone, auto crowd, demo button)
-function arrive(d){const p=addProfile(d);logLine(p);announce('new listener',`${who(p)}  ${esc(p.band.songs[p.song])}  <i>· ${esc(p.band.mono)} · ${esc(cityOf(p.city))}</i>`);queue.push(p);if(st.mode==='drift'&&st.t>1.5)advance();return p;}
+function arrive(d){const p=addProfile(d);logLine(p);queue.push(p);if(st.mode==='drift'&&st.t>1.5)advance();return p;}
 
 // phones → screen: check the submission again, place it, tell that phone its #number.
 // restoring = it was already in the database when the screen (re)started: add it quietly with its old number.
 let nextReal=1;
 BUS.onSubmission((raw,restoring)=>{const d=cleanSubmission(raw);if(typeof d==='string'){console.warn('rejected submission:',d,raw);return;}
  const old=Number.isInteger(raw.id)?raw.id:0,id=old||nextReal;nextReal=Math.max(nextReal,id+1);
- const pd={...d,band:bandByKey(d.band),real:true,id};
+ const pd={...hydrate(d),real:true,id};
  if(restoring)addProfile(pd);else arrive(pd);
  if(!old)BUS.joined({sid:d.sid,id,key:raw.key});});
 
@@ -37,7 +36,7 @@ document.getElementById('phoneBtn').onclick=e=>{document.getElementById('phone')
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{queue=[];setMode(b.dataset.m);});
 let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!crowdOn;e.target.textContent='auto crowd: '+(crowdOn?'on':'off');e.target.classList.toggle('on',crowdOn);};
 document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.social&&x.age>=18&&!x.real);if(!o)return;
- arrive({band:o.band,song:o.song,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
+ arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
 // background: one flat colour (also set as --bg in screen.css); fog uses it too so far diamonds melt into it
 const BG=0x29282B;scene.fog.color.setHex(BG);
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
@@ -50,7 +49,7 @@ const tanH=Math.tan(25*Math.PI/180),dv=new V(),pv=new V(),camT=new V(),look=new 
 let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item:null};
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
- if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else{if(o)announce('nearest',`${who(st.p)} is ${s}% close to ${who(o)}  <i>· ${st.p.band.profiles.length-1} others heading to ${esc(st.p.band.mono)}</i>`);setMode('drift');}}else advance();}
+ if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
  if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
  const m=st.mode,t=st.t;
  // camera
