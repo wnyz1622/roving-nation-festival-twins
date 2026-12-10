@@ -9,7 +9,7 @@ const HUB=new V(0,0,0);
 {const perDay=[0,0,0,0],slot=bands.map(b=>perDay[b.day]++);
  bands.forEach(b=>{b.profiles=[];const q=rng(b.i*7919+11),n=perDay[b.day],k=slot[b.i];
   const ang=((b.day-1)+(k+.5)/n)/3*Math.PI*2+(q()-.5)*.3,r=RAD*(.3+.7*Math.sqrt(q()));
-  b.center=new V(Math.cos(ang)*r,Math.sin(ang)*r,(q()-.5)*RAD*.4);b.anchors=b.songs.map(()=>b.center.clone().addScaledVector(rdir(q),4.5+q()*1.5));});}
+  b.center=new V(Math.cos(ang)*r,Math.sin(ang)*r,(q()-.5)*RAD*.4);b.anchors=[...b.songs,0].map(()=>b.center.clone().addScaledVector(rdir(q),4.5+q()*1.5));});}
 
 // text ring texture: the line repeats around the ring like the reference
 function ringTex(text,col='rgba(236,230,216,.95)',h=56,blur=0,scale=1){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=h*.56;g.font=`300 ${fs}px ${FONT}`;

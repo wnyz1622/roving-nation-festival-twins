@@ -15,7 +15,7 @@ const GENRE={'芒果醬 Mango Jump':'pop rock','Wendy Wander':'city pop & funk',
 
 // drink pairing — SOURROOM 酸室 craft cola (自製手工可樂). Menu photo: assets/drinks/menu-reference.jpg
 // 2 flavours × cold/hot = 4 drinks. Band genre picks the flavour, star-sign element picks cold or hot.
-const BAR={name:'SOURROOM 酸室',price:180,foam:{zh:'+優格泡泡',en:'add yogurt foam',price:200}};
+const BAR={name:'酸室',logo:'assets/sourroom.png',price:180,foam:{zh:'+優格泡泡',en:'add yogurt foam',price:200}};
 // top marquee on the big screen (menu board / SOURROOM ad + credits). Edit the text here; empty strings are skipped.
 const PROMO={intro:'[short intro — add text here]',
  credits:'created by',logo:'assets/wv_black.svg',handle:'@whnvr.co'};
