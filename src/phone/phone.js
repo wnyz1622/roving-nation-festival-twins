@@ -2,7 +2,7 @@
 // All text on this page is Chinese only (band and song names stay as they are).
 // Bands: only today's. "Today" = Taiwan time (UTC+8), and a festival day runs 06:00–06:00 so late sets still count as that day.
 // Before 12/11 → day 1, after 12/13 → day 3. One link / one QR for all three days. submit.html?day=1|2|3 forces a day (for testing).
-// one submission per phone: after sending, the page only shows the portal (also after a refresh, see restore()).
+// one submission per phone per festival day: after sending, the page only shows the portal (also after a refresh, see restore()).
 const ph=document.getElementById('phBody'),$=id=>document.getElementById(id);
 const FEST_START=Date.UTC(2026,11,11),DAY_ZH=['12/11（五）','12/12（六）','12/13（日）'];
 const taiwanDay=()=>{const t=new Date(Date.now()+(8-6)*36e5),d0=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());return Math.min(3,Math.max(1,Math.floor((d0-FEST_START)/864e5)+1));};
@@ -42,8 +42,8 @@ function showForm(){ph.innerHTML=`<div class="today">第 ${formDay} 天 · ${DAY
 let me=null,portalTab='you';const mine=new Set(),matchLog=[];
 // remember this phone's submissions, so a refresh brings back the portal (and its #number and matches)
 const KEEP='rnf-listener-archive:me';
-function save(){try{localStorage.setItem(KEEP,JSON.stringify({me:{...me,band:me.band.key,band2:me.band2?me.band2.key:null},mine:[...mine],t:Date.now()}));}catch(e){}}
-function restore(){try{const s=JSON.parse(localStorage.getItem(KEEP)||'null');if(!s||Date.now()-s.t>4*864e5||!bandByKey(s.me.band))return false;
+function save(){try{localStorage.setItem(KEEP,JSON.stringify({me:{...me,band:me.band.key,band2:me.band2?me.band2.key:null},mine:[...mine],t:Date.now(),day:formDay}));}catch(e){}}
+function restore(){try{const s=JSON.parse(localStorage.getItem(KEEP)||'null');if(!s||s.day!==formDay||!bandByKey(s.me.band))return false; /* a new festival day = a fresh form */
  s.mine.forEach(x=>mine.add(x));join({...s.me});return true;}catch(e){return false;}}
 function join(d){me={...hydrate(d),id:d.id||null};mine.add(d.sid);portalTab='you';
  const sub=me;BUS.onJoined(d.sid,({id})=>{sub.id=id;save();matchLog.forEach(m=>[m.a,m.b].forEach(p=>{if(p.sid===sub.sid)p.id=id;}));renderPortal();});
