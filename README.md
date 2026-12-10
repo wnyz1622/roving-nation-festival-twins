@@ -101,8 +101,11 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - [ ] Test phone → screen on a real phone; clear test data in the console before 12/11.
 - [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
 - [ ] Print one QR code for the phone link `.../submit.html` (no `?day=`: the page shows today's bands by Taiwan time, so the same QR works all 3 days).
-- [ ] **Fonts offline**: download Noto Sans TC (200/300/400) into `lib/` and swap the Google Fonts `<link>` in both pages.
-- [ ] **Drink art**: `assets/drinks/classic-lemon.png` and `juniper.png` are crops from a phone screenshot. Swap in the original files from SOURROOM (same names, transparent PNG ideal). Confirm the genre → flavour split with them.
+- [ ] **Font system (consistency + branding):** pick one type system for the screen and phone that fits 酸室 / wv branding, then apply it everywhere. Today it's a mix set in ~30 places: Noto Sans TC (Google Fonts, 200–900), Arial, Arial Black (`--num`, prices and numbers) and the system monospace (live log). Plan:
+  1. Choose: one Chinese family + one Latin/number face (+ optional mono for the log), checking licences for screen/web use.
+  2. Put the font files in `lib/fonts/` (also makes the pages work offline) and replace the Google Fonts `<link>` in both pages.
+  3. Define them once as CSS variables in `src/shared/base.css` (e.g. `--f-zh`, `--f-num`, `--f-mono`) plus `FONT` in `scene.js` / `matchcard.js` for canvas text, and remove the hard-coded `Arial` / `Arial Black` everywhere.
+- [ ] **Recommended drink card from 酸室's design file:** get the original design file (and its fonts) from 酸室 and rebuild the phone drink card (`drinkCard` in `src/phone/phone.js`, `.pdrink` styles in `phone.css`) to match it: layout, colours, character art and the correct font. Swap in the original art in `assets/drinks/` (same names, transparent PNG) and confirm the genre → flavour split with them.
 - [ ] Fill in the SOURROOM intro and team names: `PROMO` in `src/shared/config.js` (top marquee on the screen).
 - [ ] **Top 10 songs per band** from Spotify into `data/lineup.json` (each band's song list, most popular first; the phone adds "其他 other" itself). Includes 荒鳴 Wild Cry and 船山哲 (currently "任何一首 any song").
 - [ ] Re-publish `database.rules.json` after the two-song change (new fields `band2`, `song2`, `other`, `other2`). Clear old test submissions.

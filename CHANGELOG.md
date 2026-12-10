@@ -89,9 +89,12 @@ Typed-in songs are compared ignoring capitals, spaces and punctuation. Under-18s
 - [ ] **Fill in `PROMO`** in `src/shared/config.js`: the SOURROOM intro and team names.
 - [ ] **Print one QR code** for `.../submit.html`, with no `?day=`.
 - [ ] **Blocklist** for IG handles and typed-in song names, since both appear on the big screen.
-- [ ] **Drink art:** swap in the original SOURROOM files (`assets/drinks/`) and confirm the genre → flavour split with them.
+- [ ] **Recommended drink card from 酸室's design file:** get the original design file (and its fonts) from 酸室 and rebuild the phone drink card (`drinkCard` in `src/phone/phone.js`, `.pdrink` styles in `phone.css`) to match it: layout, colours, character art and the correct font. Swap in the original art in `assets/drinks/` (same names, transparent PNG) and confirm the genre → flavour split with them.
 - [ ] **Show machine test:** projector/LED resolution, and tune `MAXP` and the pixel ratio if it stutters.
-- [ ] **Fonts offline:** Noto Sans TC currently loads from Google Fonts.
+- [ ] **Font system (consistency + branding):** pick one type system for the screen and phone that fits 酸室 / wv branding, then apply it everywhere. Today it's a mix set in ~30 places: Noto Sans TC (Google Fonts, 200–900), Arial, Arial Black (`--num`, prices and numbers) and the system monospace (live log). Plan:
+  1. Choose: one Chinese family + one Latin/number face (+ optional mono for the log), checking licences for screen/web use.
+  2. Put the font files in `lib/fonts/` (also makes the pages work offline) and replace the Google Fonts `<link>` in both pages.
+  3. Define them once as CSS variables in `src/shared/base.css` (e.g. `--f-zh`, `--f-num`, `--f-mono`) plus `FONT` in `scene.js` / `matchcard.js` for canvas text, and remove the hard-coded `Arial` / `Arial Black` everywhere.
 
 ## Good to know
 
