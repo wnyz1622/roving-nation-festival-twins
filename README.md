@@ -18,7 +18,7 @@ To test phone → screen locally: open the screen and use its phone panel, or op
 | page | built from | who sees it |
 |---|---|---|
 | `index.html` | `src/screen/index.html` | the big screen. Its "phone view" panel is `submit.html` in an iframe |
-| `submit.html` | `src/phone/submit.html` | audience phones. `submit.html?day=1`, `?day=2`, `?day=3` lock the form to that day (one QR per day); no `?day=` shows day tabs with today preselected |
+| `submit.html` | `src/phone/submit.html` | audience phones (Chinese only, except band and song names). Shows only today's bands: "today" is Taiwan time, a day runs 06:00–06:00, before 12/11 = day 1, after 12/13 = day 3. One link / one QR for all three days. `?day=1|2|3` forces a day for testing. One submission per phone. |
 
 Both are built outputs: don't edit them by hand. `build.py` inlines every `/*#include path*/` and pastes `data/lineup.json` at `/*LINEUP_JSON*/`, so each page is one self-contained file.
 
@@ -100,7 +100,7 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - [ ] Publish the latest `database.rules.json` in the Firebase console (Realtime Database → Rules). Only run one screen at a time (each screen hands out #numbers).
 - [ ] Test phone → screen on a real phone; clear test data in the console before 12/11.
 - [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
-- [ ] Print one QR code for the phone link `.../submit.html` (no `?day=`: the form picks today's day itself, so the same QR works all 3 days).
+- [ ] Print one QR code for the phone link `.../submit.html` (no `?day=`: the page shows today's bands by Taiwan time, so the same QR works all 3 days).
 - [ ] **Fonts offline**: download Noto Sans TC (200/300/400) into `lib/` and swap the Google Fonts `<link>` in both pages.
 - [ ] **Drink art**: `assets/drinks/classic-lemon.png` and `juniper.png` are crops from a phone screenshot. Swap in the original files from SOURROOM (same names, transparent PNG ideal). Confirm the genre → flavour split with them.
 - [ ] Fill in the SOURROOM intro and team names: `PROMO` in `src/shared/config.js` (top marquee on the screen).
