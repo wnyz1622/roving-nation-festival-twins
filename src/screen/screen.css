@@ -2,8 +2,11 @@
    IDEA: every festival-goer is a glowing diamond with their taste orbiting it as text; we are all data, matched on taste
    PICTURE: 3D field of faceted diamonds around star-like band nodes, a scrolling 跑馬燈 announcement bar along the bottom
    LAYOUT: screen = stage display; departure board docked bottom; operator + phone simulator float on top */
-:root{--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
-#sky{position:fixed;inset:0;z-index:-1;background:var(--bg)}
+:root{--sr:#faed00;--ink:#fff;--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
+/* sky: rotating gradient layers built in director.js (SKIES); each fades in over the previous one */
+#sky{position:fixed;inset:0;z-index:-1;background:#000724}
+#sky .sk{position:absolute;inset:0;opacity:0;transition-property:opacity;transition-timing-function:linear}#sky .sk.on{opacity:1}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:1000000;opacity:.65;image-rendering:pixelated;image-rendering:crisp-edges} /* grainy stars + mist, director.js */
 html{background:var(--bg)}body{background:transparent}
 html,body{height:100%;overflow:hidden}
 canvas{display:block;position:fixed;inset:0}
@@ -11,32 +14,41 @@ canvas{display:block;position:fixed;inset:0}
 #tl{position:fixed;left:24px;top:calc(var(--top) + 14px);font-size:12px;letter-spacing:.22em;line-height:1.8}
 #tl b{display:block;font-weight:400}
 #tl span{color:var(--mute);letter-spacing:.06em}
+#trace:not(:empty){display:inline-block;padding:6px 15px;border-radius:999px;line-height:1.4;color:rgba(255,255,255,.88);background:rgba(255,255,255,.13);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 4px 18px rgba(0,0,0,.18)} /* notification-style pill */
 #tip{position:fixed;left:0;top:0;pointer-events:none;opacity:0;white-space:nowrap;font-size:10.5px;letter-spacing:.05em;color:#a8a8a8;line-height:1.55;text-shadow:0 0 6px #000,0 0 14px #000}
 #tip b{display:block;font-size:13px;font-weight:300;color:var(--ink)}
 #tip i{font-style:normal;color:#666;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px}
-/* announcement marquee 跑馬燈 */
-#ticker{position:fixed;left:0;right:0;bottom:0;height:var(--board);background:var(--bg);border-top:1px solid rgba(236,230,216,.18);display:flex;align-items:center}
+/* announcement marquee 跑馬燈: black bar, pure white text, 酸室 yellow --sr instead of gold */
+#ticker{position:fixed;left:0;right:0;bottom:0;height:var(--board);background:#000;color:#fff;display:flex;align-items:center}
 .tk-l{flex:none;font-size:10px;letter-spacing:.28em;line-height:1.7;color:var(--mute);text-transform:uppercase}.tk-l b{display:block;color:var(--ink);font-weight:400}
 .tk-v{flex:1;height:100%;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-#track{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;will-change:transform;font-size:17px;font-weight:400;letter-spacing:.04em}
-.an{display:inline-block;flex:none;padding-right:3.4em}
-.an .tag{font-style:normal;font-size:11px;font-weight:400;letter-spacing:.3em;color:var(--mute);border:1px solid #333;padding:.15em .7em;margin-right:1.1em;vertical-align:middle;position:relative;top:-1px;text-transform:uppercase}
-.an.m .tag{color:#000;background:var(--gold);border-color:var(--gold)}.an.m b{font-weight:300;color:var(--gold)}
-.an.n .tag{color:var(--gold);border-color:var(--gold)}
-.an i{font-style:normal;color:var(--mute)}
-#promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:var(--ink);color:#000;overflow:hidden;display:flex;align-items:center;z-index:2}
-#promoTrack{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;font-size:17px;letter-spacing:.04em;animation:promoRoll 60s linear infinite}
+#track{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;will-change:transform;font-size:18px;font-weight:400;letter-spacing:.04em;color:#fff}
+.an{display:inline-flex;align-items:center;flex:none;padding-right:3.4em} /* tag + sentence centred on each other */
+.an .tx{position:relative;top:-1px} /* optical centring, same as the top marquee */ /* same size + optical centring as the top marquee */
+.an .tag{font-style:normal;font-size:13px;font-weight:400;letter-spacing:.08em;color:#fff;border:1px solid #333;padding:.15em .7em;margin-right:1.1em;position:relative;top:1px;text-transform:uppercase}
+/* match tag: 🎊 狂 賀 🎊, each character in a yellow circle, no box, same size as the text */
+.an.m .tag{font-size:inherit;letter-spacing:0;color:#fff;background:none;border:0;padding:0;top:0;display:inline-flex;align-items:center;gap:4px}
+.an.m .tag .c{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:50%;background:var(--sr);color:#000;padding-bottom:.1em} /* glyph sat ~1px low in the circle */.an.m b{font-weight:400;color:var(--sr)}
+.an.n .tag{color:var(--sr);border-color:var(--sr)}
+.an i{font-style:normal;color:#fff}
+#promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:#1a3fc4;color:#fff;overflow:hidden;display:flex;align-items:center;z-index:2}
+#promoTrack{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;font-size:18px;font-weight:400;letter-spacing:.04em;animation:promoRoll 60s linear infinite}
 #promoTrack small{font:13px Arial,sans-serif;color:#555}#promoTrack b{font:900 19px var(--num,Arial);margin-left:4px}
-.pm,.pm-sep{flex:none}.pm-sr{height:17px;vertical-align:middle} /* same height as .pm-logo */.pm-logo{height:17px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
-.pm-sep{margin:0 1.6em;color:#000;opacity:.5}
-.pm-d em{font:900 14px Arial,sans-serif;font-style:normal;display:inline-block;vertical-align:middle;min-width:1.6em;text-align:center;background:var(--fc);color:#000;border:1.5px solid #000;margin-right:6px;padding:0 3px}
+.pm,.pm-sep{flex:none}.pm-sr{height:18px;vertical-align:middle;margin-right:2px;position:relative;top:-1px} /* same height as .pm-logo */.pm-logo{filter:invert(1);height:18px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
+.pm-sep{width:var(--top);text-align:center;color:#fff;font-weight:400;position:relative;top:-1px} /* square gap: as wide as the bar is tall; bar = royal blue #1a3fc4, bold white text; wv logo inverted to white */
+/* optical centring (measured): CJK text sits ~1px high, the ✦ ~1px low; menu images stay put */
+.pm{position:relative;top:1px}.pm:has(.pm-menu){top:0}
+.pm-menu{display:flex;height:var(--top);background:#000;gap:2px;padding:0 2px}.pm-menu img{height:100%;width:auto;display:block}
+.pm-st{display:flex;flex-direction:column;gap:2px;height:100%}.pm-st img{height:calc(50% - 1px)}
 @keyframes promoRoll{to{transform:translateX(-50%)}}
 #log{position:fixed;left:24px;bottom:calc(var(--board) + 14px);max-width:min(560px,60vw);font:11px/1.75 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;color:var(--mute);pointer-events:none}
 #log .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.55;animation:lnIn .4s ease-out}#log .ln.real{color:var(--ink);opacity:1}#log .ln i{font-style:normal;opacity:.6}
 #log .ln:nth-last-child(n+4){opacity:.3}#log .ln.real:nth-last-child(n+4){opacity:.6}
 @keyframes lnIn{from{transform:translateY(6px);opacity:0}}
 /* operator */
-#ops{position:fixed;right:16px;top:calc(var(--top) + 10px);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(640px,calc(100vw - 32px))}
+#ops{position:fixed;right:16px;top:calc(var(--top) + 10px);display:none;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(640px,calc(100vw - 32px))}
+body.ops #ops{display:flex} /* hidden unless H / ?ops=1 */
+#ops button{display:inline-flex;align-items:center;justify-content:center;line-height:1} /* label centred both ways */
 /* phone simulator: submit.html in an iframe, talking to this page through the bus */
 #phone{position:fixed;right:20px;top:calc(var(--top) + 60px);width:310px;height:min(620px,calc(100vh - var(--board) - var(--top) - 80px));background:#000;border:1px solid #2a2a2a;border-radius:30px;overflow:hidden}
 #phone.hidden{display:none}
@@ -48,20 +60,19 @@ canvas{display:block;position:fixed;inset:0}
 .mbox{--c:#c8f53c;position:relative;width:clamp(230px,22vw,300px);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s}
 .mbox .cv{display:block;position:static;inset:auto;width:100%}
 .mbox .so{position:absolute;left:19.3%;right:19.3%;top:68%;font-size:clamp(12px,1.1vw,14px);line-height:1.3;color:var(--k);font-family:Arial,"Noto Sans TC",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mbox .so small{display:block;font-size:9px;letter-spacing:.25em;color:var(--k);opacity:.75;text-transform:uppercase}
+.mbox .so small{display:block;font-size:9px;letter-spacing:.08em;color:var(--k);opacity:.75;text-transform:uppercase}
 .mlink{position:relative;z-index:1;width:clamp(150px,15vw,210px);height:1px;background:linear-gradient(90deg,var(--ink) 0 14%,transparent 14% 86%,var(--ink) 86%);transform-origin:center;transition:transform .7s .5s cubic-bezier(.2,.8,.2,1)}
 .mlink .pt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink);font-family:Arial,sans-serif;font-weight:200;font-size:clamp(34px,3.6vw,50px);line-height:1;letter-spacing:-.02em;white-space:nowrap;text-align:center;text-shadow:0 0 18px rgba(0,0,0,.55)}
-.mlink .pt small{display:block;font-size:10px;font-weight:400;letter-spacing:.4em;margin:8px 0 0 .4em;color:var(--ink)}
-#match .k{margin-top:22px;background:#000;padding:4px 10px;font-size:10px;letter-spacing:.4em;color:var(--mute);text-transform:uppercase;text-shadow:0 0 10px #000}
-#match .why{margin-top:2px;background:#000;padding:4px 10px;font-size:11px;letter-spacing:.18em;color:var(--ink);text-transform:uppercase;text-shadow:0 0 10px #000;text-align:center;max-width:80vw}
+.mlink .pt small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:400;letter-spacing:.3em;margin:0 0 8px .3em;color:var(--ink)}
+#match .why{margin-top:22px;background:#000;padding:6px 18px;border-radius:999px;font-size:11px;letter-spacing:.18em;color:var(--ink);text-transform:uppercase;text-shadow:0 0 10px #000;text-align:center;max-width:80vw}
 #match:not(.on) #mA{transform:translateX(-45vw);opacity:0}#match:not(.on) #mB{transform:translateX(45vw);opacity:0}#match:not(.on) .mlink{transform:scaleX(0)}
-#toast{position:fixed;left:50%;top:calc(var(--top) + 12px);transform:translateX(-50%);background:var(--gold);color:#000;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;top:calc(var(--top) + 12px);transform:translateX(-50%);background:var(--sr);color:#000;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
 /* screen login (Firebase mode) */
 #login{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}#login[hidden]{display:none}
 #login form{width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;gap:10px;background:#000;border:2px solid var(--ink);padding:20px}
 #login b{font-weight:400;letter-spacing:.2em;font-size:13px}#login small{color:var(--mute);font-size:12px;margin-top:-4px}
 #login input{font:inherit;font-size:15px;color:#000;background:var(--ink);border:0;padding:10px}
-#login button{border-radius:0;background:var(--gold);color:#000;border:0;font-size:14px}#login p{margin:0;min-height:1em;color:var(--ac);font-size:12px}
+#login button{border-radius:0;background:var(--sr);color:#000;border:0;font-size:14px}#login p{margin:0;min-height:1em;color:var(--ac);font-size:12px}
 @media(max-width:760px){#phone{left:10px;right:10px;width:auto}}
 @media(prefers-reduced-motion:reduce){.mbox,.mlink{transition:none}}

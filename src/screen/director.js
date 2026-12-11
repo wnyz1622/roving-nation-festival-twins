@@ -37,18 +37,67 @@ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{queue=[];setMode
 let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!crowdOn;e.target.textContent='auto crowd: '+(crowdOn?'on':'off');e.target.classList.toggle('on',crowdOn);};
 document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.social&&x.age>=18&&!x.real);if(!o)return;
  arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
-// background: one flat colour (also set as --bg in screen.css); fog uses it too so far diamonds melt into it
-const BG=0x29282B;scene.fog.color.setHex(BG);
+// sky: gradients after the macOS "Solar Gradients" wallpapers, cross-fading in a day cycle (night → pre-dawn → dawn → morning → day → sunset).
+// each = colours sampled top→bottom at the SKY_AT stops (%). The fog follows each sky's 45% colour so far diamonds melt into it.
+const SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKIES=[
+ ['#000724','#000a2b','#020f33','#091643','#102057','#192e6d','#293d87','#3a509b','#4f63a7','#5c70ac'],
+ ['#151635','#181b3c','#212148','#2c2a53','#3c3763','#504872','#6e5d7b','#906e70','#b57e5a','#cf894a'],
+ ['#181932','#1d1e3a','#242543','#2e2f4d','#3e3d5c','#535068','#71646f','#927764','#ba8a53','#d49546'],
+ ['#29419b','#3047a5','#3851b5','#455fc5','#5972d5','#7488de','#9aa3da','#cbbec0','#f9d29b','#ffda82'],
+ ['#2e50cb','#3358d7','#3b61e5','#486ff9','#5a81fe','#7298ff','#95b2fe','#bfcdfc','#ece2d9','#ffedc1'],
+ ['#292e6d','#303477','#393d82','#484a90','#605c9f','#8072a5','#a98b9c','#d69c7b','#ffac58','#ffaf42']];
+const skyL=SKIES.map(c=>{const d=document.createElement('div');d.className='sk';d.style.transitionDuration=SKY_FADE+'s';
+ d.style.background='linear-gradient(180deg,'+c.map((h,i)=>h+' '+SKY_AT[i]+'%').join(',')+')';document.getElementById('sky').append(d);return d;});
+let skyI=0,skyAt=performance.now(),skyZ=1;const skyFog=new THREE.Color(SKIES[0][3]);skyL[0].classList.add('on');scene.fog.color.copy(skyFog);
+// the next sky fades in on top; the one below is switched off once it is covered
+// timed by the clock (not the capped frame dt) so a slow frame rate can't stretch the cycle
+function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[skyI];skyI=(skyI+1)%SKIES.length;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
+  setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
+ scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
+// stars: grainy, misty space over the sky on a canvas at CSS-pixel resolution. Mist is a soft field on a MIST_PX grid; each star
+// is a small soft glow whose grain is 1–2px (random per star) and drifts very slowly. Every cell gets a soft haze in proportion
+// to its light plus a speckle where the light beats the cell's own fixed random threshold (grain moves with its star, no flicker).
+// Stars and patches of mist breathe slowly, each on its own phase, so light swells here while it fades there.
+const MIST_PX=2,STAR_N=30,GRAIN=.0015,BREATH=9,STAR_DRIFT=[1,3.5]; // BREATH: seconds per breath (varies per star); STAR_DRIFT: px/s range
+const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
+const SN=Float32Array.from({length:4096},()=>Math.random());
+function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
+ const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+let stars=[],mist=null,mph=null,thr=null,MW=0,MH=0,starImg=null,starLast=-1e9;
+const hazeA=(f,th)=>Math.min(200,f*55+(th<f*.6?80+f*70:0))|0, STAR_RGB=0xffe6df; // ABGR #dfe6ff
+// one star: a soft round glow on a grid of p×p cells, each cell with its own fixed grain threshold; drifting in a random direction
+function makeStar(W,H){const R=2+Math.floor(Math.random()*4),S=2*R+1,k=new Float32Array(S*S),core=.7+Math.random(),a=Math.random()*6.28,sp=STAR_DRIFT[0]+Math.random()*(STAR_DRIFT[1]-STAR_DRIFT[0]);
+ for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)k[(y+R)*S+x+R]=Math.min(1.2,Math.exp(-(x*x+y*y)/(core*core))*1.2);
+ return{x:Math.random()*W,y:Math.random()*H,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,p:1+Math.floor(Math.random()*2),b:.5+Math.random()*.5,ph:Math.random()*6.28,
+  w:6.28/(BREATH*(.7+Math.random()*.6)),R,S,k,th:Float32Array.from({length:S*S},()=>Math.random())};}
+function sizeStars(){const W=innerWidth,H=innerHeight;starC.width=W;starC.height=H;starImg=starG.createImageData(W,H);MW=Math.ceil(W/MIST_PX);MH=Math.ceil(H/MIST_PX);
+ mist=new Float32Array(MW*MH);mph=new Float32Array(MW*MH);thr=Float32Array.from({length:MW*MH},()=>Math.random());
+ const blobs=Array.from({length:4},()=>({x:Math.random()*MW,y:MH*(.1+Math.random()*.75),rx:MW*(.15+Math.random()*.2),ry:MH*(.08+Math.random()*.12)}));
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let m=0;for(const c of blobs){const dx=(x-c.x)/c.rx,dy=(y-c.y)/c.ry;m+=Math.exp(-(dx*dx+dy*dy)*1.6);}
+   const n=snoise(x*.012,y*.02)*.6+snoise(x*.035,y*.05)*.4;mist[y*MW+x]=Math.max(0,m*(n*1.6-.45))*.09;mph[y*MW+x]=snoise(x*.006+20,y*.009+20)*12.6;}
+ stars=Array.from({length:STAR_N},()=>makeStar(W,H));starLast=-1e9;}
+sizeStars();addEventListener('resize',sizeStars);
+function tickStars(now){if(now-starLast<120)return;const dt=Math.min(1,(now-starLast)/1000);starLast=now;
+ const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000,mw=6.28/(BREATH*1.6),P=MIST_PX;
+ for(let my=0;my<MH;my++)for(let mx=0;mx<MW;mx++){const i=my*MW+mx,m=mist[i],a=hazeA(GRAIN+(m&&m*(.55+.45*Math.sin(t*mw+mph[i]))),thr[i]),c=a?(a<<24|STAR_RGB)>>>0:0;
+  for(let y=my*P;y<Math.min(H,my*P+P);y++){const o=y*W;for(let x=mx*P;x<Math.min(W,mx*P+P);x++)px[o+x]=c;}}
+ for(const s of stars){s.x+=s.vx*dt;s.y+=s.vy*dt;const m=s.R*s.p+2;if(s.x<-m)s.x+=W+2*m;else if(s.x>W+m)s.x-=W+2*m;if(s.y<-m)s.y+=H+2*m;else if(s.y>H+m)s.y-=H+2*m;
+  const tw=s.b*(.5+.5*Math.sin(t*s.w+s.ph))**1.5,{R,S,k,th,p}=s,cx=Math.round(s.x),cy=Math.round(s.y);
+  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const a=hazeA(k[j*S+i]*tw,th[j*S+i]);if(!a)continue;const c=(a<<24|STAR_RGB)>>>0,x0=cx+(i-R)*p,y0=cy+(j-R)*p;
+   for(let y=Math.max(0,y0);y<Math.min(H,y0+p);y++){const o=y*W;for(let x=Math.max(0,x0);x<Math.min(W,x0+p);x++)if(px[o+x]>>>24<a)px[o+x]=c;}}}
+ starG.putImageData(starImg,0,0);}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();});
+// operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
+if(new URLSearchParams(location.search).get('ops')==='1')document.body.classList.add('ops');
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();else if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('ops');});
 
 // render loop: timers → camera → diamonds → lines → detection boxes → browsing cursor
 const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEventListener('resize',()=>{BH=BOARD.offsetHeight;});
 const tanH=Math.tan(25*Math.PI/180),dv=new V(),pv=new V(),camT=new V(),look=new V(),lookT=new V(),tip=document.getElementById('tip');
 let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item:null};
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);tickStars(now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
  if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
  if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
  const m=st.mode,t=st.t;
@@ -99,6 +148,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;GU.uTi
  const Pq=want&&prj(want);cur.a=lerp(cur.a,Pq?1:0,k*3);
  if(Pq){if(cur.a<.05){cur.x=Pq.x;cur.y=Pq.y;cur.r=Pq.r;cur.rx=Pq.rx;}const kk=1-Math.exp(-dt*4);cur.x=lerp(cur.x,Pq.x,kk);cur.y=lerp(cur.y,Pq.y,kk);cur.r=lerp(cur.r,Pq.r,kk);cur.rx=lerp(cur.rx||0,Pq.rx,kk);}
  tip.style.opacity=0;
- {const tr=document.getElementById('trace'),txt=m==='overview'?`overview · ${profiles.length} listeners · ${NB} bands`:hl?`${hl.mono} · ${hl.profiles.length} listeners`:'';if(tr.textContent!==txt)tr.textContent=txt;}
+ {const tr=document.getElementById('trace'),txt=m==='overview'?`overview · ${profiles.length} listeners · ${NB} bands`:hl?`有${hl.profiles.length}位聽眾在聽${hl.mono}`:'';if(tr.textContent!==txt)tr.textContent=txt;}
  R.render(scene,cam);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
