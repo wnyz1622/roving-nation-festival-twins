@@ -57,7 +57,9 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 /* find-a-number box + the link to it under the form */
 .find{display:flex;align-items:stretch;border:2px solid var(--k);margin:0 0 10px;background:var(--w)}
 .find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num);border-right:2px solid var(--k)}
-.find input[type=text]{font:900 20px var(--num);letter-spacing:.06em}
+.find input[type=text]{height:48px;font:900 20px var(--num);letter-spacing:.06em}
+/* while empty the input itself takes the small placeholder font, so the hint sits centred instead of on the big digits' baseline */
+.find input[type=text]:placeholder-shown{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
 .find input::placeholder{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
 #phBody button.look{background:none;border:0;color:#bbb;font-size:13px;text-decoration:underline;padding:6px 0 14px;text-align:left}
 #phBody button.look small{font-size:11px}
