@@ -18,9 +18,25 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 
 ---
 
-## Not live yet: branch `two-picks` (12/07–12/09)
+## Live: 12/11 updates (merged to `main`)
 
-**Needs:** a pull request into `main`, **and** the new `database.rules.json` published in the Firebase console. Without the new rules, phones on the live site can't send the second song or a typed-in song.
+### Big screen
+- **Background:** grainy misty space: 2px mist grain plus a few 1–2px stars that drift slowly and fade in and out (`#stars` canvas, `tickStars` in `director.js`; settings `MIST_PX`, `STAR_N`, `BREATH`, `STAR_DRIFT`).
+- **Marquees:** the top one (SOURROOM menu) runs slower than the bottom one (`PROMO_MARQ` / `MARQ` in `ticker.js`). Live log: tighter spacing between band · song and between the two picks.
+- **Trace line** (top left) now reads 有N位聽眾在聽〇〇, in a translucent "notification" pill.
+- **Match card:** 速配程度 above the %, "festival twins" removed, bottom line 你們都喜歡 band - song in a black pill. The cards morph through a few random shapes before settling (the right card a bit later). Bold #number. City / age / star sign as tags: city white, age black, star sign yellow or blue (one colour per match, never the same as a card).
+- **QR code** bottom right, pointing at the phone page (`assets/qr/submit.svg`; print file `assets/qr/submit-print.png`).
+
+### Phone page
+- Headings: 推薦一首歌吧 / 再來一首（選填）/ 你從哪裡來.
+- Drink card rebuilt from crops of the menu photo.
+
+### Lineup
+- Up to 10 songs per band from Spotify, most popular first (see README → Before the show for the exceptions).
+
+## Live: branch `two-picks` (12/07–12/09, merged 12/11)
+
+**Still needs:** the new `database.rules.json` published in the Firebase console. Without the new rules, phones on the live site can't send the second song or a typed-in song.
 
 ### Phone page
 - **Two picks:** band + song, plus an optional second band + song. Each song list ends with **其他（自己輸入）**, which opens a box to type a song that isn't listed (max 40 characters).
@@ -67,7 +83,7 @@ Typed-in songs are compared ignoring capitals, spaces and punctuation. Under-18s
 - **Top marquee:** SOURROOM menu (both drinks, cold/hot 180, yogurt foam 200), an intro placeholder, and the credit "created by [wv logo] @whnvr.co". The text lives in `PROMO` in `src/shared/config.js`.
 - **Live log, bottom left:** one line per new listener. Phone entries are bright; auto-crowd entries are dim.
 - **Overview mode:** the camera pulls back to show the whole network.
-- **Removed:** the QR placeholder, the "Listener Archive" page name, and 同頻旅人.
+- **Removed:** the QR placeholder (a real QR was added 12/11), the "Listener Archive" page name, and 同頻旅人.
 - **Match reason:** "both like [band] - [song]".
 
 ### Phone page (PR #1)
@@ -81,20 +97,19 @@ Typed-in songs are compared ignoring capitals, spaces and punctuation. Under-18s
 
 ## Before the show (owner needed)
 
-- [ ] **Merge `two-picks`** into `main` and **publish `database.rules.json`** in the Firebase console (Realtime Database → Rules → Publish).
-- [ ] **Firebase plan:** the free plan allows **100 phones connected at once**. If more people will have the page open at the same time, upgrade to the pay-as-you-go plan before 12/11; at this size it costs very little.
-- [ ] **Top-10 songs per band** (Spotify, most popular first) into `data/lineup.json`. This includes 荒鳴 Wild Cry and 船山哲, which currently say "任何一首".
+Done: two-picks merged, top-10 songs, `PROMO` intro, QR code generated and on the screen.
+
+- [ ] **Publish `database.rules.json`** in the Firebase console (Realtime Database → Rules → Publish). Also check Authentication → Anonymous and Email/Password are on.
+- [ ] **Firebase plan:** the free plan allows **100 phones connected at once**. If more people will have the page open at the same time, upgrade to the pay-as-you-go plan; at this size it costs very little.
+- [ ] **Console access:** the whnvr Google account has no access to `rnf-festivaltwin`. Add it as Editor (Project settings → Users and permissions) or do the console steps yourself.
 - [ ] **End-to-end test:** sign in on the live screen, submit from 2 real phones with the same song, and check that the match shows on the screen and on both phones.
-- [ ] **Clear test data** in the Firebase console before doors open on 12/11.
-- [ ] **Fill in `PROMO`** in `src/shared/config.js`: the SOURROOM intro and team names.
-- [ ] **Print one QR code** for `.../submit.html`, with no `?day=`.
+- [ ] **Clear test data** (`submissions`, `matches`, `joined`, `last`) in the Firebase console before doors open.
+- [ ] **Print the QR code:** `assets/qr/submit-print.png` (→ `.../submit.html`, no `?day=`).
 - [ ] **Blocklist** for IG handles and typed-in song names, since both appear on the big screen.
-- [ ] **Recommended drink card from 酸室's design file:** get the original design file (and its fonts) from 酸室 and rebuild the phone drink card (`drinkCard` in `src/phone/phone.js`, `.pdrink` styles in `phone.css`) to match it: layout, colours, character art and the correct font. Swap in the original art in `assets/drinks/` (same names, transparent PNG) and confirm the genre → flavour split with them.
 - [ ] **Show machine test:** projector/LED resolution, and tune `MAXP` and the pixel ratio if it stutters.
-- [ ] **Font system (consistency + branding):** pick one type system for the screen and phone that fits 酸室 / wv branding, then apply it everywhere. Today it's a mix set in ~30 places: Noto Sans TC (Google Fonts, 200–900), Arial, Arial Black (`--num`, prices and numbers) and the system monospace (live log). Plan:
-  1. Choose: one Chinese family + one Latin/number face (+ optional mono for the log), checking licences for screen/web use.
-  2. Put the font files in `lib/fonts/` (also makes the pages work offline) and replace the Google Fonts `<link>` in both pages.
-  3. Define them once as CSS variables in `src/shared/base.css` (e.g. `--f-zh`, `--f-num`, `--f-mono`) plus `FONT` in `scene.js` / `matchcard.js` for canvas text, and remove the hard-coded `Arial` / `Arial Black` everywhere.
+- [ ] **Songs for 荒鳴 Wild Cry and 船山哲** (day 3, still "任何一首").
+- [ ] **Drink card from 酸室's design file** (optional): it's currently built from menu-photo crops. If they send the original file and fonts, swap in the art in `assets/drinks/` (same names, transparent PNG) and confirm the genre → flavour split.
+- [ ] **Font system:** one type system for screen and phone (plan in README → Before the show).
 
 ## Good to know
 
