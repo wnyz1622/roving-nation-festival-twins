@@ -7,8 +7,8 @@ For the file map and how things fit together, see `README.md`. For working rules
 
 | | |
 |---|---|
-| Live screen | https://wnyz1622.github.io/roving-nation-festival-twins/ |
-| Live phone page (QR code target) | https://wnyz1622.github.io/roving-nation-festival-twins/submit.html |
+| Live screen | https://festivaltwinsbywhnvr.co/ |
+| Live phone page (QR code target) | https://festivaltwinsbywhnvr.co/submit.html |
 | Run locally | `python3 build.py`, then `python3 -m http.server 8000`, then open http://localhost:8000 and `/submit.html` |
 | Test without the real database | add `?bus=local` to both URLs |
 | Deploy | merge to `main`; GitHub Actions rebuilds and publishes in 1–2 minutes |

@@ -98,10 +98,10 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 ## Before the show
 Status 12/11 (day 1). Still open: Firebase console steps, a 2-phone test, show-machine test, songs for 荒鳴 / 船山哲. Decided not to do: printed QR (the screen shows it), blocklist, drink card from the design file, font system.
 - [x] **Backend**: `src/shared/bus.js` talks to Firebase (`?bus=local` for offline testing); rules in `database.rules.json`.
-- [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
+- [x] Live link: https://festivaltwinsbywhnvr.co/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
 - [x] Two picks (`two-picks`) merged to `main`.
 - [x] **Top 10 songs per band** from Spotify in `data/lineup.json` (most popular first, notes like "feat." / "Live" / "Remastered" stripped). Exceptions: 荒鳴 Wild Cry and 船山哲 still say "任何一首 any song"; THE EON, Hernia, Leerix, 逐火 and Lane 140. kept their old lists (not found on Spotify); Soul Sorry has only 2 songs there.
-- [x] QR code for the phone link `.../submit.html` (no `?day=`, the same QR works all 3 days): on the screen bottom right (`assets/qr/submit.svg`), print file `assets/qr/submit-print.png`.
+- [x] QR code for the phone link `https://festivaltwinsbywhnvr.co/submit.html` (no `?day=`, the same QR works all 3 days): on the screen bottom right (`assets/qr/submit.svg`), print file `assets/qr/submit-print.png`.
 - [x] `PROMO` intro filled in (`src/shared/config.js`, top marquee).
 - [ ] **Firebase console (Winnie, project `rnf-festivaltwin`):** publish the latest `database.rules.json` (Realtime Database → Rules; it has `band2`, `song2`, `other`, `other2`), check Authentication has Anonymous + Email/Password on, check the plan (free Spark = 100 phones connected at once). Optional: add the whnvr Google account as Editor so others can help.
 - [ ] Clear test data (`submissions`, `matches`, `joined`, `last`) in the console before doors open. Only run one screen at a time (each screen hands out #numbers).
