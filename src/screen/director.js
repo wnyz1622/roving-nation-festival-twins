@@ -2,7 +2,7 @@
 
 // state machine: drift (slow orbit) → nextup (fly to the band on stage) → drift → nextup → drift → overview (whole network) → …
 //                any new listener interrupts: arrival (fly in) → match (if ≥ MATCH_MIN) or back to drift
-const DUR={drift:12,arrival:4.5,match:10,nextup:9,overview:16};let breaks=0;
+const DUR={drift:16,arrival:4.5,match:10,nextup:9,overview:16};let breaks=0;
 let st={mode:'drift',t:0,dur:DUR.drift},queue=[];
 function setMode(mode,o={}){if(st.mode==='match')hideMatch();st={mode,t:0,dur:DUR[mode],...o};
  if(mode==='nextup'){boardI=(boardI+1)%NB;st.band=bands[boardI];}
@@ -12,7 +12,7 @@ function setMode(mode,o={}){if(st.mode==='match')hideMatch();st={mode,t:0,dur:DU
 function advance(){if(queue.length){const p=queue.shift();return setMode('arrival',{p});}
  if(st.mode==='drift')return setMode(++breaks%3===0?'overview':'nextup');setMode('drift');}
 // the single entry point for a new listener (phone, auto crowd, demo button)
-function arrive(d){const p=addProfile(d);logLine(p);queue.push(p);if(st.mode==='drift'&&st.t>1.5)advance();return p;}
+function arrive(d){const p=addProfile(d);logLine(p);queue.push(p);if(st.mode==='drift'&&queue.length>3&&st.t>6)advance();return p;}// drift (clusters) always runs its full time, longer than arrival+match; only a backlog (>3 waiting) cuts it to 6 s
 
 // phones → screen: check the submission again, place it, tell that phone its #number.
 // restoring = it was already in the database when the screen (re)started: add it quietly with its old number.
@@ -122,7 +122,7 @@ let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);tickStars(now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
  if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
- if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
+ if(crowdOn&&(crowdT+=dt)>20){crowdT=0;if(queue.length<2)arrive(randomProfile());}
  const m=st.mode,t=st.t;
  // camera
  let hl=null;
