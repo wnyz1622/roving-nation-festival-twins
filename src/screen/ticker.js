@@ -6,7 +6,7 @@ const tagged=(tag,html,cls='')=>({tag,html,cls});
 function announce(tag,html,cls=''){annQ.push(tagged(tag,html,cls));}
 // bottom marquee = match announcements only. A new match jumps the queue (showMatch); when idle it repeats the latest ones.
 const recentM=[],RECENT_MAX=8;
-function filler(){return recentM.length?recentM[fillI++%recentM.length]:tagged('festival twins','waiting for the first match  <i>· 等待第一組配對</i>');}
+function filler(){return recentM.length?recentM[fillI++%recentM.length]:tagged('festival twins','等待第一組配對');}
 function fillTicker(){const W=track.parentElement.clientWidth;let guard=0;while(track.scrollWidth+tx<W*1.25&&track.childElementCount<14&&guard++<3){const a=annQ.shift()||filler(),sp=document.createElement('span');sp.className='an '+a.cls;sp.innerHTML=`<em class="tag">${a.tag}</em><span class="tx">${a.html}</span>`;track.appendChild(sp);}}
 // a new match: drop the lines that haven't scrolled into view yet, so the match comes next
 function bumpTicker(){const W=track.parentElement.clientWidth;[...track.children].forEach(c=>{if(c.offsetLeft+tx>W)c.remove();});}
