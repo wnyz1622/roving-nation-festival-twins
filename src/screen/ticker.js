@@ -1,6 +1,6 @@
 // ── screen/ticker.js ── the two marquees 跑馬燈 (top: SOURROOM menu + credits, bottom: matches only) and the live log
-// both marquees move at MARQ pixels per second
-const MARQ=70;
+// bottom marquee moves at MARQ pixels per second, the top (promo) one slower at PROMO_MARQ
+const MARQ=70,PROMO_MARQ=45;
 let boardI=0,annQ=[],fillI=0,tx=innerWidth*.4;const track=document.getElementById('track');
 const tagged=(tag,html,cls='')=>({tag,html,cls});
 function announce(tag,html,cls=''){annQ.push(tagged(tag,html,cls));}
@@ -21,8 +21,8 @@ function tickTicker(dt){tx-=dt*MARQ;const f=track.firstElementChild;if(f&&tx+f.o
   `${esc(PROMO.credits)} <img class="pm-logo" src="${PROMO.logo}" alt="whnvr"> ${esc(PROMO.handle)}`].filter(Boolean);
  const one=items.map(h=>`<span class="pm">${h}</span>`).join('<span class="pm-sep">✦</span>')+'<span class="pm-sep">✦</span>';
  const pt=document.getElementById('promoTrack');pt.innerHTML=one+one;
- // CSS loop of half the track width at MARQ px/s; recomputed once fonts / the logo have loaded (they change the width)
- const dur=()=>{pt.style.animationDuration=(pt.scrollWidth/2/MARQ)+'s';};dur();if(document.fonts)document.fonts.ready.then(dur);pt.querySelectorAll('img').forEach(i=>i.addEventListener('load',dur));}
+ // CSS loop of half the track width at PROMO_MARQ px/s; recomputed once fonts / the logo have loaded (they change the width)
+ const dur=()=>{pt.style.animationDuration=(pt.scrollWidth/2/PROMO_MARQ)+'s';};dur();if(document.fonts)document.fonts.ready.then(dur);pt.querySelectorAll('img').forEach(i=>i.addEventListener('load',dur));}
 // live log, bottom left above the marquee: one short line per arrival, newest at the bottom.
 // real phone submissions are bright; auto-crowd / demo lines are dim. Never shows handles.
 const LOGMAX=6,logEl=document.getElementById('log'),pad2=n=>String(n).padStart(2,'0');
