@@ -57,12 +57,12 @@ function matchRow(m,n){const hit=n&&(m.a.id===n||m.b.id===n),hi=mineIn(m)||hit,y
  return `<div class="mr${hi?' hi':''}"><div class="mt"><b>${who(m.a)} × ${who(m.b)}</b><span>${m.s}%</span></div><div class="mw">${esc(reasons(m.a,m.b,true).join(' · '))}</div>${hi?`<div class="mw"><b>${mineIn(m)?'你':who(you)} × ${who(other)}${both?' · 找到對方 '+esc(other.social):''}</b></div>`:''}</div>`;}
 // your drink: SOURROOM menu style — numbered flavour row in its colour, the character, cold/hot + price
 // a recommendation, not a voucher (band genre → flavour, sign element → cold/hot)
-function drinkCard(D,p){const F=D.f,T=D.t;
- return `<div class="pdrink${F.inv?' inv':''}" style="--fc:${F.col}"><div class="k"><i class="flat">為你推薦</i></div>
- <div class="pd-row"><div class="pd-n">${F.n}</div><div class="pd-name"><b class="flat">${F.zh}</b><small>${F.mark}(${esc(F.en)})</small></div></div>
- <div class="pd-art"><img src="${F.img}" alt="${esc(F.zh)}"></div>
- <div class="pd-price"><span><i class="flat">${T.zh}</i></span><b>${BAR.price}</b></div>
- <div class="pd-price foam"><span><i class="flat">${BAR.foam.zh}<i>！</i></i></span><b>${BAR.foam.price}</b></div>
+function drinkCard(D,p){const F=D.f,T=D.t,M='assets/drinks/menu/';
+ return `<div class="pdrink" style="--fc:${F.col}"><div class="k"><i class="flat">為你推薦</i></div>
+ <img class="pd-m" src="${M+D.flavour}.jpg" alt="${F.n} ${esc(F.zh)} (${esc(F.en)})">
+ <div class="pd-art"><img src="${F.img}" alt=""></div>
+ <img class="pd-m" src="${M+D.temp}.jpg" alt="${T.zh} ${BAR.price}">
+ <img class="pd-m foam" src="${M}foam.jpg" alt="${esc(BAR.foam.zh)} ${BAR.foam.price}">
 </div>`;}
 function renderPortal(){if(!me)return;view=portalTab==='all'?'all':'portal';const mm=matchLog.filter(mineIn),d=drinkOf(me),D=DRINKS[d];
  const tabs=`<div class="ptabs"><button class="${portalTab==='you'?'on':''}" data-t="you">你 · ${who(me)}${mm.length?' <i class="dot"></i>':''}</button><button class="${portalTab==='all'?'on':''}" data-t="all">配對 · ${matchLog.length}</button></div>`;
