@@ -62,7 +62,7 @@ function publicMatch(a,b,s){const both=bothReveal(a,b),L=p=>({id:p.id,sid:p.sid,
 
 let mTimers=[];
 function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
- BUS.publishMatch(publicMatch(a,b,s));
+ if(a.real&&b.real)BUS.publishMatch(publicMatch(a,b,s)); /* only real matches go to phones / the database; demo matches stay on the screen */
  const sg=signTag(a,b);boxFace(document.getElementById('mA'),a,0,sg);boxFace(document.getElementById('mB'),b,FORM_LAG,sg);
  const sp=sharedPicks(a,b),likes=sp.length?sp.map(x=>x.band.mono+' - '+x.name):sharedBands(a,b).map(x=>x.mono);
  scramble(document.getElementById('mWhy'),'你們都喜歡 '+likes.join('、'),900,1300);const pe=document.getElementById('mPct');pe.innerHTML='<small>速配程度</small>0%';

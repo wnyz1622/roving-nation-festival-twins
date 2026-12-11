@@ -19,4 +19,5 @@ function randomProfile(r=Math.random){const pb=()=>bands[Math.floor(Math.pow(r()
  social:r()<.55?'@demo_listener_'+String(Math.floor(r()*900)+100):null,reveal:true};}
 // 150 demo listeners at startup so the screen is never empty
 {const q=rng(2026);for(let i=0;i<150;i++)addProfile(randomProfile(q));}
-function bestMatch(p){let best=null,bs=-1;for(const o of profiles){if(o===p||o.age<18||p.age<18)continue;const s=score(p,o);if(s>bs){bs=s;best=o;}}return{o:best,s:bs};}
+// real phone listeners only match real ones; demo / auto-crowd ones only match each other (keeps the screen lively without fake matches for real people)
+function bestMatch(p){let best=null,bs=-1;for(const o of profiles){if(o===p||o.real!==p.real||o.age<18||p.age<18)continue;const s=score(p,o);if(s>bs){bs=s;best=o;}}return{o:best,s:bs};}
