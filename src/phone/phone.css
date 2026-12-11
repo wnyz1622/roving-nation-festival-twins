@@ -1,7 +1,7 @@
 /* ── phone/phone.css ── the audience phone page (also shown inside the screen's phone panel)
    STYLE: the SOURROOM menu — near-black ground, hard-edged boxes with 2px white rules, no rounded corners,
    heavy black type on yellow #f5e400 / lilac #c99bd0 / white blocks, bilingual labels with the English in (brackets) */
-:root{--y:#fce907;--l:#d09acc;--w:#fff;--k:#000;--sky:#d8f4ff;--ground:#000;--num:"Arial Black","Arial",sans-serif} /* sampled from the menu image */
+:root{--sr:#faed00;--y:#fce907;--l:#d09acc;--w:#fff;--k:#000;--sky:#d8f4ff;--ground:#000;--num:"Arial Black","Arial",sans-serif} /* sampled from the menu image */
 html,body{height:100%;background:var(--ground)}
 body{display:flex;flex-direction:column;gap:12px;padding:18px 14px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
 body.ping{box-shadow:inset 0 0 0 3px var(--y)}
@@ -35,19 +35,20 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 #phBody button.go:active{background:var(--w)}
 
 /* ── portal ── */
-.ptabs{display:flex;border:2px solid var(--w);margin-bottom:10px}.ptabs button{flex:1;min-height:40px;font:900 13px Arial,"Noto Sans TC",sans-serif;letter-spacing:.04em;background:var(--k);color:var(--w);border:0}
-.ptabs button+button{border-left:2px solid var(--w)}.ptabs button.on{background:var(--w);color:var(--k)}
+/* tabs + waiting box: no outlines, text in the 酸室 logo yellow --sr; active tab = full yellow + underline, other tab dimmed */
+.ptabs{display:flex;margin-bottom:10px}.ptabs button{flex:1;min-height:40px;font:900 13px Arial,"Noto Sans TC",sans-serif;letter-spacing:.04em;background:var(--k);color:var(--sr);opacity:.5;border:0;border-bottom:3px solid transparent}
+.ptabs button.on{opacity:1;border-bottom-color:var(--sr)}
 .ptabs .dot{display:inline-block;width:8px;height:8px;background:var(--y);vertical-align:middle;margin-left:6px}
 .lab{font:900 13px Arial,sans-serif;letter-spacing:.08em;color:var(--y);margin:4px 0 6px}
 .mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k)}
 .mr .mt{display:flex;justify-content:space-between;font:900 16px Arial,sans-serif}.mr .mt span{color:var(--y)}.mr.hi .mt span{color:var(--k)}
 .mr .mw{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}.mr.hi .mw{color:#333}
-.pwait{border:2px solid var(--w);background:var(--k);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--y)}.pwait span{color:#999;font-size:12px}
+.pwait{background:var(--k);color:var(--sr);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--sr)}.pwait span{color:var(--sr);opacity:.7;font-size:12px}
 
 /* drink card: rows cropped straight from the SOURROOM menu (assets/drinks/menu/, cut from menu-reference.jpg) so the type is theirs;
    only the 為你推薦 header is live text */
 .pdrink{--brown:#231816;margin:0 0 12px;border:3px solid var(--k);overflow:hidden;text-align:center;background:var(--brown);flex:none} /* brown sampled from the menu, header yellow #faed00 from the 酸室 logo; every block outlined in black */
-.pdrink .k{display:flex;align-items:baseline;padding:7px 12px;background:#faed00;color:var(--k);font:900 17px "Noto Sans TC",sans-serif}
+.pdrink .k{display:flex;align-items:baseline;padding:7px 12px;background:var(--sr);color:var(--k);font:900 17px "Noto Sans TC",sans-serif}
 .pdrink .flat{display:inline-block;font-style:normal;transform:scale(1.12,.88);transform-origin:left center}
 .pd-m{display:block;width:100%;height:auto;border-top:3px solid var(--k)}
 .pd-art{background:#fff;padding:10px;border-top:3px solid var(--k)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
