@@ -55,10 +55,10 @@ function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[s
   setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
  scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
 // stars: grainy, misty space over the sky on a canvas at CSS-pixel resolution. Mist is a soft field on a MIST_PX grid; each star
-// is a small soft glow whose grain is 1–3px (random per star) and drifts very slowly. Every cell gets a soft haze in proportion
+// is a small soft glow whose grain is 1–2px (random per star) and drifts very slowly. Every cell gets a soft haze in proportion
 // to its light plus a speckle where the light beats the cell's own fixed random threshold (grain moves with its star, no flicker).
 // Stars and patches of mist breathe slowly, each on its own phase, so light swells here while it fades there.
-const MIST_PX=2,STAR_N=40,GRAIN=.0015,BREATH=9,STAR_DRIFT=[1,3.5]; // BREATH: seconds per breath (varies per star); STAR_DRIFT: px/s range
+const MIST_PX=2,STAR_N=30,GRAIN=.0015,BREATH=9,STAR_DRIFT=[1,3.5]; // BREATH: seconds per breath (varies per star); STAR_DRIFT: px/s range
 const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
 const SN=Float32Array.from({length:4096},()=>Math.random());
 function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
@@ -68,7 +68,7 @@ const hazeA=(f,th)=>Math.min(200,f*55+(th<f*.6?80+f*70:0))|0, STAR_RGB=0xffe6df;
 // one star: a soft round glow on a grid of p×p cells, each cell with its own fixed grain threshold; drifting in a random direction
 function makeStar(W,H){const R=2+Math.floor(Math.random()*4),S=2*R+1,k=new Float32Array(S*S),core=.7+Math.random(),a=Math.random()*6.28,sp=STAR_DRIFT[0]+Math.random()*(STAR_DRIFT[1]-STAR_DRIFT[0]);
  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)k[(y+R)*S+x+R]=Math.min(1.2,Math.exp(-(x*x+y*y)/(core*core))*1.2);
- return{x:Math.random()*W,y:Math.random()*H,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,p:1+Math.floor(Math.random()*3),b:.5+Math.random()*.5,ph:Math.random()*6.28,
+ return{x:Math.random()*W,y:Math.random()*H,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,p:1+Math.floor(Math.random()*2),b:.5+Math.random()*.5,ph:Math.random()*6.28,
   w:6.28/(BREATH*(.7+Math.random()*.6)),R,S,k,th:Float32Array.from({length:S*S},()=>Math.random())};}
 function sizeStars(){const W=innerWidth,H=innerHeight;starC.width=W;starC.height=H;starImg=starG.createImageData(W,H);MW=Math.ceil(W/MIST_PX);MH=Math.ceil(H/MIST_PX);
  mist=new Float32Array(MW*MH);mph=new Float32Array(MW*MH);thr=Float32Array.from({length:MW*MH},()=>Math.random());
