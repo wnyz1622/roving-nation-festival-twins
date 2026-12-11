@@ -96,18 +96,15 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - Runs with zero audience input (auto crowd) and fully offline except Google Fonts (see below).
 
 ## Before the show
+Status 12/11 (day 1). Still open: Firebase console steps, a 2-phone test, show-machine test, songs for 荒鳴 / 船山哲. Decided not to do: printed QR (the screen shows it), blocklist, drink card from the design file, font system.
 - [x] **Backend**: `src/shared/bus.js` talks to Firebase (`?bus=local` for offline testing); rules in `database.rules.json`.
-- [ ] Publish the latest `database.rules.json` in the Firebase console (Realtime Database → Rules). Only run one screen at a time (each screen hands out #numbers).
-- [ ] Test phone → screen on a real phone; clear test data in the console before 12/11.
-- [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
-- [ ] Print one QR code for the phone link `.../submit.html` (no `?day=`: the page shows today's bands by Taiwan time, so the same QR works all 3 days).
-- [ ] **Font system (consistency + branding):** pick one type system for the screen and phone that fits 酸室 / wv branding, then apply it everywhere. Today it's a mix set in ~30 places: Noto Sans TC (Google Fonts, 200–900), Arial, Arial Black (`--num`, prices and numbers) and the system monospace (live log). Plan:
-  1. Choose: one Chinese family + one Latin/number face (+ optional mono for the log), checking licences for screen/web use.
-  2. Put the font files in `lib/fonts/` (also makes the pages work offline) and replace the Google Fonts `<link>` in both pages.
-  3. Define them once as CSS variables in `src/shared/base.css` (e.g. `--f-zh`, `--f-num`, `--f-mono`) plus `FONT` in `scene.js` / `matchcard.js` for canvas text, and remove the hard-coded `Arial` / `Arial Black` everywhere.
-- [ ] **Recommended drink card from 酸室's design file:** get the original design file (and its fonts) from 酸室 and rebuild the phone drink card (`drinkCard` in `src/phone/phone.js`, `.pdrink` styles in `phone.css`) to match it: layout, colours, character art and the correct font. Swap in the original art in `assets/drinks/` (same names, transparent PNG) and confirm the genre → flavour split with them.
-- [ ] Fill in the SOURROOM intro and team names: `PROMO` in `src/shared/config.js` (top marquee on the screen).
-- [ ] **Top 10 songs per band** from Spotify into `data/lineup.json` (each band's song list, most popular first; the phone adds "其他 other" itself). Includes 荒鳴 Wild Cry and 船山哲 (currently "任何一首 any song").
-- [ ] Re-publish `database.rules.json` after the two-song change (new fields `band2`, `song2`, `other`, `other2`). Clear old test submissions.
-- [ ] Moderation (blocklist) for IG handles and typed-in "other" song names before they hit the big screen.
+- [x] Live link: https://festivaltwinsbywhnvr.co/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
+- [x] Two picks (`two-picks`) merged to `main`.
+- [x] **Top 10 songs per band** from Spotify in `data/lineup.json` (most popular first, notes like "feat." / "Live" / "Remastered" stripped). Exceptions: 荒鳴 Wild Cry and 船山哲 still say "任何一首 any song"; THE EON, Hernia, Leerix, 逐火 and Lane 140. kept their old lists (not found on Spotify); Soul Sorry has only 2 songs there.
+- [x] QR code for the phone link `https://festivaltwinsbywhnvr.co/submit.html` (no `?day=`, the same QR works all 3 days): on the screen bottom right (`assets/qr/submit.svg`), print file `assets/qr/submit-print.png`.
+- [x] `PROMO` intro filled in (`src/shared/config.js`, top marquee).
+- [ ] **Firebase console (Winnie, project `rnf-festivaltwin`):** publish the latest `database.rules.json` (Realtime Database → Rules; it has `band2`, `song2`, `other`, `other2`), check Authentication has Anonymous + Email/Password on, check the plan (free Spark = 100 phones connected at once). Optional: add the whnvr Google account as Editor so others can help.
+- [ ] Clear test data (`submissions`, `matches`, `joined`, `last`) in the console before doors open. Only run one screen at a time (each screen hands out #numbers).
+- [ ] Test phone → screen on the live site with 2 real phones and the same song: the match shows on the screen and on both phones.
 - [ ] Test on the actual show machine + projector/LED resolution; tune `MAXP` and pixel ratio (`setPixelRatio(Math.min(1.5,…))`).
+- [ ] Songs for 荒鳴 Wild Cry and 船山哲 (day 3), if someone has their lists.
