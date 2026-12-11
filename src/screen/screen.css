@@ -20,9 +20,8 @@ canvas{display:block;position:fixed;inset:0}
 #tip i{font-style:normal;color:#666;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px}
 /* announcement marquee 跑馬燈: black bar, pure white text, 酸室 yellow --sr instead of gold */
 /* QR code to the phone page (assets/qr, one link for all 3 days), bottom right above the marquee */
-#qr{position:fixed;right:24px;bottom:calc(var(--board) + 14px);width:clamp(120px,9vw,180px);background:#fff;border-radius:10px;padding:10px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:2}
+#qr{position:fixed;right:24px;bottom:calc(var(--board) + 14px);width:clamp(84px,6vw,120px);background:#fff;border-radius:8px;padding:7px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:2}
 #qr img{display:block;width:100%;height:auto;image-rendering:pixelated}
-#qr span{color:#000;font-size:clamp(11px,.8vw,14px);letter-spacing:.06em;white-space:nowrap}
 #ticker{position:fixed;left:0;right:0;bottom:0;height:var(--board);background:#000;color:#fff;display:flex;align-items:center}
 .tk-l{flex:none;font-size:10px;letter-spacing:.28em;line-height:1.7;color:var(--mute);text-transform:uppercase}.tk-l b{display:block;color:var(--ink);font-weight:400}
 .tk-v{flex:1;height:100%;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
