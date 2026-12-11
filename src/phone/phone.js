@@ -58,7 +58,7 @@ function matchRow(m,n){const hit=n&&(m.a.id===n||m.b.id===n),hi=mineIn(m)||hit,y
 // your drink: SOURROOM menu style — numbered flavour row in its colour, the character, cold/hot + price
 // a recommendation, not a voucher (band genre → flavour, sign element → cold/hot)
 function drinkCard(D,p){const F=D.f,T=D.t,M='assets/drinks/menu/';
- return `<div class="pdrink" style="--fc:${F.col}"><div class="k"><i class="flat">為你推薦</i></div>
+ return `<div class="pdrink ${D.flavour}" style="--fc:${F.col}"><div class="k"><i class="flat">為你推薦</i></div>
  <img class="pd-m" src="${M+D.flavour}.jpg" alt="${F.n} ${esc(F.zh)} (${esc(F.en)})">
  <div class="pd-art"><img src="${F.img}" alt=""></div>
  <img class="pd-m" src="${M+D.temp}.jpg" alt="${T.zh} ${BAR.price}">
