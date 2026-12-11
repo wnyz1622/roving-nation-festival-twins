@@ -42,7 +42,7 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
  {let fs=fsm*1.05;const tx=[cityOf(p.city),p.age+'歲',signOf(p.sign)],gap=()=>fs*.45,pd=()=>fs*.6,tw=()=>{g.font=`400 ${fs}px ${FONT}`;return tx.reduce((s,x)=>s+g.measureText(x).width+2*pd(),0)+2*gap();};
   while(tw()>maxW&&fs>9)fs*=.92;g.font=`400 ${fs}px ${FONT}`;const h=fs*1.7;let x=L,y=Y(Rr-4)+u*.25;
   const TG=tagsFor(p,sign);tx.forEach((s,i)=>{const w=g.measureText(s).width+2*pd();g.beginPath();g.roundRect(x+.5,y+.5,w-1,h-1,h/2);g.fillStyle=TG[i][0];g.fill();g.strokeStyle=ink;g.lineWidth=1;g.stroke();
-   g.fillStyle=TG[i][1];g.fillText(D(s,.8+i*.08,.5),x+pd(),y+(h-fs)/2+fs*.04);x+=w+gap();});g.fillStyle=ink;}
+   g.fillStyle=TG[i][1];g.fillText(D(s,.8+i*.08,.5),x+pd(),y+(h-fs)/2+fs*.04-1);x+=w+gap();});g.fillStyle=ink;}
  g.font=`700 ${fsm*1.25}px Arial,${FONT}`;g.fillText(D(who(p),1.05,.35),L,Y(Rr-2)+u*.24);}
 // pre-rendered tag + info per listener (drawn once, then just scaled each frame — text is the expensive part)
 const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createElement('canvas'),g=c.getContext('2d'),col=p.band.col,l1=songName(p.band,p.song,p.other),l2=p.band.mono,f1=13*LS,f2=10*LS,pad=5*LS;
