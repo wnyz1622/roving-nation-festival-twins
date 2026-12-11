@@ -35,8 +35,8 @@ document.querySelector('#phone iframe').src='submit.html'+(BUS.mode==='local'?'?
 document.getElementById('phoneBtn').onclick=e=>{document.getElementById('phone').classList.toggle('hidden');e.target.classList.toggle('on');};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{queue=[];setMode(b.dataset.m);});
 let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!crowdOn;e.target.textContent='auto crowd: '+(crowdOn?'on':'off');e.target.classList.toggle('on',crowdOn);};
-document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.social&&x.age>=18&&!x.real);if(!o)return;
- arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
+document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.age>=18&&!x.real);if(!o)return;
+ arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:null,reveal:false});};
 // sky: gradients after the macOS "Solar Gradients" wallpapers, cross-fading in a day cycle (night → pre-dawn → dawn → morning → day → sunset).
 // each = colours sampled top→bottom at the SKY_AT stops (%). The fog follows each sky's 45% colour so far diamonds melt into it.
 const SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKIES=[

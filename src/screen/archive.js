@@ -16,7 +16,7 @@ function retire(){const busy=new Set([cur.item,st.p&&st.p.item,st.a&&st.a.item,s
 function randomProfile(r=Math.random){const pb=()=>bands[Math.floor(Math.pow(r(),1.6)*NB)%NB],ps=b=>Math.floor(Math.pow(r(),1.8)*b.songs.length),b=pb(),s=ps(b);
  let b2=null,s2;if(r()<.55){b2=pb();s2=ps(b2);if(b2===b&&s2===s)b2=null;}
  return{band:b,song:s,band2:b2,song2:b2?s2:undefined,city:Math.floor(Math.pow(r(),1.4)*CITIES.length),age:18+Math.floor(Math.pow(r(),1.3)*22),sign:Math.floor(r()*12),
- social:r()<.55?'@demo_listener_'+String(Math.floor(r()*900)+100):null,reveal:true};}
+ social:null,reveal:false};} /* demo listeners are anonymous: no handle, so they don't look fake */
 // 150 demo listeners at startup so the screen is never empty
 {const q=rng(2026);for(let i=0;i<150;i++)addProfile(randomProfile(q));}
 // real phone listeners only match real ones; demo / auto-crowd ones only match each other (keeps the screen lively without fake matches for real people)
