@@ -14,7 +14,7 @@ canvas{display:block;position:fixed;inset:0}
 #tl{position:fixed;left:24px;top:calc(var(--top) + 14px);font-size:12px;letter-spacing:.22em;line-height:1.8}
 #tl b{display:block;font-weight:400}
 #tl span{color:var(--mute);letter-spacing:.06em}
-#trace:not(:empty){display:inline-block;padding:6px 15px;border-radius:999px;line-height:1.4;color:rgba(255,255,255,.88);background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 4px 18px rgba(0,0,0,.18)} /* notification-style pill */
+#trace:not(:empty){display:inline-block;padding:6px 15px;border-radius:999px;line-height:1.4;color:rgba(255,255,255,.88);background:rgba(255,255,255,.13);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 4px 18px rgba(0,0,0,.18)} /* notification-style pill */
 #tip{position:fixed;left:0;top:0;pointer-events:none;opacity:0;white-space:nowrap;font-size:10.5px;letter-spacing:.05em;color:#a8a8a8;line-height:1.55;text-shadow:0 0 6px #000,0 0 14px #000}
 #tip b{display:block;font-size:13px;font-weight:300;color:var(--ink)}
 #tip i{font-style:normal;color:#666;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px}
