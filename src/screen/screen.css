@@ -2,7 +2,7 @@
    IDEA: every festival-goer is a glowing diamond with their taste orbiting it as text; we are all data, matched on taste
    PICTURE: 3D field of faceted diamonds around star-like band nodes, a scrolling 跑馬燈 announcement bar along the bottom
    LAYOUT: screen = stage display; departure board docked bottom; operator + phone simulator float on top */
-:root{--sr:#faed00;--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
+:root{--sr:#faed00;--ink:#fff;--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
 #sky{position:fixed;inset:0;z-index:-1;background:var(--bg)}
 html{background:var(--bg)}body{background:transparent}
 html,body{height:100%;overflow:hidden}
@@ -42,7 +42,9 @@ canvas{display:block;position:fixed;inset:0}
 #log .ln:nth-last-child(n+4){opacity:.3}#log .ln.real:nth-last-child(n+4){opacity:.6}
 @keyframes lnIn{from{transform:translateY(6px);opacity:0}}
 /* operator */
-#ops{position:fixed;right:16px;top:calc(var(--top) + 10px);display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(640px,calc(100vw - 32px))}
+#ops{position:fixed;right:16px;top:calc(var(--top) + 10px);display:none;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:min(640px,calc(100vw - 32px))}
+body.ops #ops{display:flex} /* hidden unless H / ?ops=1 */
+#ops button{display:inline-flex;align-items:center;justify-content:center;line-height:1} /* label centred both ways */
 /* phone simulator: submit.html in an iframe, talking to this page through the bus */
 #phone{position:fixed;right:20px;top:calc(var(--top) + 60px);width:310px;height:min(620px,calc(100vh - var(--board) - var(--top) - 80px));background:#000;border:1px solid #2a2a2a;border-radius:30px;overflow:hidden}
 #phone.hidden{display:none}

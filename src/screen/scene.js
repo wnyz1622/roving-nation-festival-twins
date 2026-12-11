@@ -12,7 +12,7 @@ const HUB=new V(0,0,0);
   b.center=new V(Math.cos(ang)*r,Math.sin(ang)*r,(q()-.5)*RAD*.4);b.anchors=[...b.songs,0].map(()=>b.center.clone().addScaledVector(rdir(q),4.5+q()*1.5));});}
 
 // text ring texture: the line repeats around the ring like the reference
-function ringTex(text,col='rgba(236,230,216,.95)',h=56,blur=0,scale=1){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=h*.56;g.font=`300 ${fs}px ${FONT}`;
+function ringTex(text,col='rgba(255,255,255,.95)',h=56,blur=0,scale=1){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=h*.56;g.font=`300 ${fs}px ${FONT}`;
  const unit=text+'    ✦    ';let uw=g.measureText(unit).width+unit.length*2.5;c.width=Math.min(2048,Math.ceil(uw*scale));c.height=Math.ceil(h*scale);
  g.scale(scale,scale);g.font=`300 ${fs}px ${FONT}`;if('letterSpacing' in g)g.letterSpacing='2.5px';if(blur)g.filter=`blur(${blur}px)`;g.fillStyle=col;g.textBaseline='middle';g.fillText(unit,0,h/2);
  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=4;return t;}
@@ -82,10 +82,10 @@ bands.forEach(b=>{b.item=addItem({band:b,platform:true,size:1,rad:.9,hw:.42,hh:.
 // connection lines (always drawn behind the cards). kind 1 = same band, 2 = same song, 3 = festival twins
 const MAXE=4000,eGeo=new THREE.BufferGeometry();eGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setDrawRange(0,0);
 const eLines=new THREE.LineSegments(eGeo,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false}));eLines.renderOrder=-1;scene.add(eLines);
-const EDGES=[];const DIM=new THREE.Color(0x262626),MID=new THREE.Color(0x8a8a8a),HOT=new THREE.Color(0xece6d8),TWIN=new THREE.Color(0xfaed00);
+const EDGES=[];const DIM=new THREE.Color(0x262626),MID=new THREE.Color(0x8a8a8a),HOT=new THREE.Color(0xffffff),TWIN=new THREE.Color(0xfaed00);
 
 // hub + spokes: every listener wired to the centre (the festival), network-map style.
 // faint all the time, bright in the overview view (opacity is animated in director.js)
 const MAXS=1000,sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXS*6),3));sGeo.setDrawRange(0,0);
-const sMat=new THREE.LineBasicMaterial({color:0xece6d8,transparent:true,opacity:.035,depthWrite:false});
+const sMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.035,depthWrite:false});
 const spokes=new THREE.LineSegments(sGeo,sMat);spokes.renderOrder=-2;spokes.frustumCulled=false;scene.add(spokes);

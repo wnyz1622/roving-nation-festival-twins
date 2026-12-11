@@ -41,7 +41,9 @@ document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.soc
 const BG=0x29282B;scene.fog.color.setHex(BG);
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();});
+// operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
+if(new URLSearchParams(location.search).get('ops')==='1')document.body.classList.add('ops');
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();else if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('ops');});
 
 // render loop: timers → camera → diamonds → lines → detection boxes → browsing cursor
 const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEventListener('resize',()=>{BH=BOARD.offsetHeight;});
