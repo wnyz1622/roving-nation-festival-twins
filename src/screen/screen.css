@@ -29,7 +29,8 @@ canvas{display:block;position:fixed;inset:0}
 #promoTrack small{font:13px Arial,sans-serif;color:#555}#promoTrack b{font:900 19px var(--num,Arial);margin-left:4px}
 .pm,.pm-sep{flex:none}.pm-sr{height:17px;vertical-align:middle} /* same height as .pm-logo */.pm-logo{height:17px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
 .pm-sep{margin:0 1.6em;color:#000;opacity:.5}
-.pm-d em{font:900 14px Arial,sans-serif;font-style:normal;display:inline-block;vertical-align:middle;min-width:1.6em;text-align:center;background:var(--fc);color:#000;border:1.5px solid #000;margin-right:6px;padding:0 3px}
+.pm-menu{display:flex;height:var(--top);background:#000;gap:2px;padding:0 2px}.pm-menu img{height:100%;width:auto;display:block}
+.pm-st{display:flex;flex-direction:column;gap:2px;height:100%}.pm-st img{height:calc(50% - 1px)}
 @keyframes promoRoll{to{transform:translateX(-50%)}}
 #log{position:fixed;left:24px;bottom:calc(var(--board) + 14px);max-width:min(560px,60vw);font:11px/1.75 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;color:var(--mute);pointer-events:none}
 #log .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.55;animation:lnIn .4s ease-out}#log .ln.real{color:var(--ink);opacity:1}#log .ln i{font-style:normal;opacity:.6}

@@ -14,8 +14,9 @@ function tickTicker(dt){tx-=dt*MARQ;const f=track.firstElementChild;if(f&&tx+f.o
 // top marquee: SOURROOM menu (both drinks, cold/hot price, foam), intro, credits. Text lives in PROMO (config.js).
 // content is written twice and slid left by half its width, so it loops with no gap.
 {const items=[`<img class="pm-sr" src="${BAR.logo}" alt="${esc(BAR.name)}">`,PROMO.intro&&esc(PROMO.intro),
-  ...Object.values(FLAVOURS).map(F=>`<span class="pm-d" style="--fc:${F.col}"><em>${F.n}</em>${esc(F.zh)} <small>${esc(F.en)}</small></span> ${TEMPS.cold.zh} / ${TEMPS.hot.zh} <b>${BAR.price}</b>`),
-  `${esc(BAR.foam.zh)} <small>${esc(BAR.foam.en)}</small> <b>${BAR.foam.price}</b>`,
+  // the menu itself: rows cut from the SOURROOM menu photo (assets/marquee/), laid end to end at full bar height
+  // (the two price rows are half as tall on the menu, so they stack: same scale as the flavour rows)
+  `<span class="pm-menu"><img src="assets/marquee/classic.jpg" alt=""><img src="assets/marquee/juniper.jpg" alt=""><span class="pm-st"><img src="assets/marquee/price.jpg" alt=""><img src="assets/marquee/foam.jpg" alt=""></span></span>`,
   `${esc(PROMO.credits)} <img class="pm-logo" src="${PROMO.logo}" alt="whnvr"> ${esc(PROMO.handle)}`].filter(Boolean);
  const one=items.map(h=>`<span class="pm">${h}</span>`).join('<span class="pm-sep">✦</span>')+'<span class="pm-sep">✦</span>';
  const pt=document.getElementById('promoTrack');pt.innerHTML=one+one;

@@ -17,7 +17,7 @@ const GENRE={'芒果醬 Mango Jump':'pop rock','Wendy Wander':'city pop & funk',
 // 2 flavours × cold/hot = 4 drinks. Band genre picks the flavour, star-sign element picks cold or hot.
 const BAR={name:'酸室',logo:'assets/sourroom.png',price:180,foam:{zh:'+優格泡泡',en:'add yogurt foam',price:200}};
 // top marquee on the big screen (menu board / SOURROOM ad + credits). Edit the text here; empty strings are skipped.
-const PROMO={intro:'[short intro — add text here]',
+const PROMO={intro:'一間在台中第五市場的特色調飲',
  credits:'created by',logo:'assets/wv_black.svg',handle:'@whnvr.co'};
 const FLAVOURS={
  classic:{n:1,zh:'酸室超經典',en:'super-duper classic cola',mark:'★',col:'#fce907',img:'assets/drinks/classic-lemon.png'},
