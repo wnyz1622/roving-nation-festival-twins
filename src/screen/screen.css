@@ -2,7 +2,7 @@
    IDEA: every festival-goer is a glowing diamond with their taste orbiting it as text; we are all data, matched on taste
    PICTURE: 3D field of faceted diamonds around star-like band nodes, a scrolling 跑馬燈 announcement bar along the bottom
    LAYOUT: screen = stage display; departure board docked bottom; operator + phone simulator float on top */
-:root{--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
+:root{--sr:#faed00;--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
 #sky{position:fixed;inset:0;z-index:-1;background:var(--bg)}
 html{background:var(--bg)}body{background:transparent}
 html,body{height:100%;overflow:hidden}
@@ -15,13 +15,13 @@ canvas{display:block;position:fixed;inset:0}
 #tip b{display:block;font-size:13px;font-weight:300;color:var(--ink)}
 #tip i{font-style:normal;color:#666;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px}
 /* announcement marquee 跑馬燈: black bar, pure white text, 酸室 yellow --sr instead of gold */
-#ticker{--sr:#faed00;position:fixed;left:0;right:0;bottom:0;height:var(--board);background:#000;color:#fff;border-top:1px solid rgba(236,230,216,.18);display:flex;align-items:center}
+#ticker{position:fixed;left:0;right:0;bottom:0;height:var(--board);background:#000;color:#fff;border-top:1px solid rgba(236,230,216,.18);display:flex;align-items:center}
 .tk-l{flex:none;font-size:10px;letter-spacing:.28em;line-height:1.7;color:var(--mute);text-transform:uppercase}.tk-l b{display:block;color:var(--ink);font-weight:400}
 .tk-v{flex:1;height:100%;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-#track{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;will-change:transform;font-size:17px;font-weight:400;letter-spacing:.04em;color:#fff}
-.an{display:inline-block;flex:none;padding-right:3.4em}
-.an .tag{font-style:normal;font-size:11px;font-weight:400;letter-spacing:.08em;color:#fff;border:1px solid #333;padding:.15em .7em;margin-right:1.1em;vertical-align:middle;position:relative;top:-1px;text-transform:uppercase}
-.an.m .tag{color:#000;background:var(--sr);border-color:var(--sr)}.an.m b{font-weight:300;color:var(--sr)}
+#track{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;will-change:transform;font-size:18px;font-weight:400;letter-spacing:.04em;color:#fff}
+.an{display:inline-block;flex:none;padding-right:3.4em;position:relative;top:-.5px} /* same size + optical centring as the top marquee */
+.an .tag{font-style:normal;font-size:13px;font-weight:400;letter-spacing:.08em;color:#fff;border:1px solid #333;padding:.15em .7em;margin-right:1.1em;vertical-align:middle;position:relative;top:-2px;text-transform:uppercase}
+.an.m .tag{color:#000;background:var(--sr);border-color:var(--sr)}.an.m b{font-weight:400;color:var(--sr)}
 .an.n .tag{color:var(--sr);border-color:var(--sr)}
 .an i{font-style:normal;color:#fff}
 #promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:#1a3fc4;color:#fff;overflow:hidden;display:flex;align-items:center;z-index:2}
@@ -58,13 +58,13 @@ canvas{display:block;position:fixed;inset:0}
 #match .k{margin-top:22px;background:#000;padding:4px 10px;font-size:10px;letter-spacing:.4em;color:var(--mute);text-transform:uppercase;text-shadow:0 0 10px #000}
 #match .why{margin-top:2px;background:#000;padding:4px 10px;font-size:11px;letter-spacing:.18em;color:var(--ink);text-transform:uppercase;text-shadow:0 0 10px #000;text-align:center;max-width:80vw}
 #match:not(.on) #mA{transform:translateX(-45vw);opacity:0}#match:not(.on) #mB{transform:translateX(45vw);opacity:0}#match:not(.on) .mlink{transform:scaleX(0)}
-#toast{position:fixed;left:50%;top:calc(var(--top) + 12px);transform:translateX(-50%);background:var(--gold);color:#000;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;top:calc(var(--top) + 12px);transform:translateX(-50%);background:var(--sr);color:#000;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
 /* screen login (Firebase mode) */
 #login{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}#login[hidden]{display:none}
 #login form{width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;gap:10px;background:#000;border:2px solid var(--ink);padding:20px}
 #login b{font-weight:400;letter-spacing:.2em;font-size:13px}#login small{color:var(--mute);font-size:12px;margin-top:-4px}
 #login input{font:inherit;font-size:15px;color:#000;background:var(--ink);border:0;padding:10px}
-#login button{border-radius:0;background:var(--gold);color:#000;border:0;font-size:14px}#login p{margin:0;min-height:1em;color:var(--ac);font-size:12px}
+#login button{border-radius:0;background:var(--sr);color:#000;border:0;font-size:14px}#login p{margin:0;min-height:1em;color:var(--ac);font-size:12px}
 @media(max-width:760px){#phone{left:10px;right:10px;width:auto}}
 @media(prefers-reduced-motion:reduce){.mbox,.mlink{transition:none}}

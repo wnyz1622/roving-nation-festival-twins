@@ -57,5 +57,7 @@ function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
  if(bothReveal(a,b))mTimers.push(setTimeout(()=>{[['mA',a],['mB',b]].forEach(([id,p])=>{const so=document.querySelector('#'+id+' .so');so.innerHTML='<small>find me</small><span></span>';scramble(so.querySelector('span'),p.social);});},3000));
  a.twins.push(b);b.twins.push(a);EDGES.push({a:a.item,b:b.item,band:a.band,kind:3});
  const nm=p=>who(p)+(bothReveal(a,b)?' '+esc(p.social):'');
- const an=tagged('✦ match',`<b>${nm(a)} × ${nm(b)}  ${s}%</b>  <i>· ${esc(reasons(a,b).join(' · '))} ·</i>  congrats 恭喜配對`,'m');annQ.unshift(an);bumpTicker();recentM.unshift(an);recentM.length=Math.min(recentM.length,RECENT_MAX);}
+ // 恭喜 #1234 和 #1111 配對成功～你們都喜歡 上山的如夢石！速配程度 78%
+ const liked=sharedPicks(a,b).map(x=>esc(x.band.mono)+'的'+esc(x.name)).join('、')||sharedBands(a,b).map(x=>esc(x.mono)).join('、');
+ const an=tagged('✦ 狂賀 ✦',`恭喜 <b>${nm(a)}</b> 和 <b>${nm(b)}</b> 配對成功～你們都喜歡 ${liked}！速配程度 <b>${s}%</b>`,'m');annQ.unshift(an);bumpTicker();recentM.unshift(an);recentM.length=Math.min(recentM.length,RECENT_MAX);}
 function hideMatch(){mTimers.forEach(clearTimeout);mEl.classList.remove('on');}
