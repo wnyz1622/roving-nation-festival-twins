@@ -1,6 +1,6 @@
 // ── screen/ticker.js ── the two marquees 跑馬燈 (top: SOURROOM menu + credits, bottom: matches only) and the live log
 // bottom marquee moves at MARQ pixels per second, the top (promo) one slower at PROMO_MARQ
-const MARQ=70,PROMO_MARQ=45;
+const MARQ=70,PROMO_MARQ=30;
 let boardI=0,annQ=[],fillI=0,tx=innerWidth*.4;const track=document.getElementById('track');
 const tagged=(tag,html,cls='')=>({tag,html,cls});
 function announce(tag,html,cls=''){annQ.push(tagged(tag,html,cls));}
