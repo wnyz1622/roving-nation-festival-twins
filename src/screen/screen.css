@@ -25,10 +25,10 @@ canvas{display:block;position:fixed;inset:0}
 .an.n .tag{color:var(--gold);border-color:var(--gold)}
 .an i{font-style:normal;color:var(--mute)}
 #promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:#1a3fc4;color:#fff;overflow:hidden;display:flex;align-items:center;z-index:2}
-#promoTrack{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;font-size:20px;font-weight:500;letter-spacing:.04em;animation:promoRoll 60s linear infinite}
+#promoTrack{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;font-size:20px;font-weight:400;letter-spacing:.04em;animation:promoRoll 60s linear infinite}
 #promoTrack small{font:13px Arial,sans-serif;color:#555}#promoTrack b{font:900 19px var(--num,Arial);margin-left:4px}
 .pm,.pm-sep{flex:none}.pm-sr{height:20px;vertical-align:middle;margin-right:2px;position:relative;top:-1px} /* same height as .pm-logo */.pm-logo{filter:invert(1);height:20px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
-.pm-sep{width:var(--top);text-align:center;color:#fff;font-weight:500;position:relative;top:-1px} /* square gap: as wide as the bar is tall; bar = royal blue #1a3fc4, bold white text; wv logo inverted to white */
+.pm-sep{width:var(--top);text-align:center;color:#fff;font-weight:400;position:relative;top:-1px} /* square gap: as wide as the bar is tall; bar = royal blue #1a3fc4, bold white text; wv logo inverted to white */
 /* optical centring (measured): CJK text sits ~1px high, the ✦ ~1px low; menu images stay put */
 .pm{position:relative;top:1px}.pm:has(.pm-menu){top:0}
 .pm-menu{display:flex;height:var(--top);background:#000;gap:2px;padding:0 2px}.pm-menu img{height:100%;width:auto;display:block}
