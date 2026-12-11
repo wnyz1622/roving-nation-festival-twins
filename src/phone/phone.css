@@ -50,7 +50,7 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
    only the 為你推薦 header is live text */
 .pdrink{--brown:#231816;margin:0 0 12px;border:3px solid var(--k);overflow:hidden;text-align:center;background:var(--brown);flex:none} /* brown sampled from the menu, header yellow #faed00 from the 酸室 logo; every block outlined in black */
 .pdrink .k{display:flex;align-items:baseline;padding:7px 12px;background:var(--sr);color:var(--k);font:900 17px "Noto Sans TC",sans-serif}
-.pdrink .flat{display:inline-block;font-style:normal;transform:scale(1.12,.88);transform-origin:left center}
+.pdrink .flat{display:inline-block;font-style:normal;transform:scale(1.06,.94);transform-origin:left center}
 .pd-m{display:block;width:100%;height:auto;border-top:3px solid var(--k)}
 .pd-art{background:#fff;padding:10px;border-top:3px solid var(--k)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
 /* find-a-number box + the link to it under the form */
