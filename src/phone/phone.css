@@ -41,7 +41,7 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 .ptabs button.on{opacity:1;border-bottom-color:var(--sr)}
 .ptabs .dot{display:inline-block;width:8px;height:8px;background:var(--y);vertical-align:middle;margin-left:6px}
 .lab{font:900 13px Arial,sans-serif;letter-spacing:.08em;color:var(--y);margin:4px 0 6px}
-.mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k)}
+.mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k);border-color:var(--y)} /* my match: no white outline */
 .mr .mt{display:flex;justify-content:space-between;font:900 16px Arial,sans-serif}.mr .mt span{color:var(--y)}.mr.hi .mt span{color:var(--k)}
 .mr .mw{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}.mr.hi .mw{color:#333}
 .pwait{background:var(--k);color:var(--sr);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--sr)}.pwait span{color:var(--sr);opacity:.7;font-size:12px}
