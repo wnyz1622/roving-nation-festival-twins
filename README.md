@@ -99,7 +99,7 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - [x] **Backend**: `src/shared/bus.js` talks to Firebase (`?bus=local` for offline testing); rules in `database.rules.json`.
 - [ ] Publish the latest `database.rules.json` in the Firebase console (Realtime Database → Rules). Only run one screen at a time (each screen hands out #numbers).
 - [ ] Test phone → screen on a real phone; clear test data in the console before 12/11.
-- [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
+- [x] Live link: https://festivaltwinsbywhnvr.co/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
 - [ ] Print one QR code for the phone link `.../submit.html` (no `?day=`: the page shows today's bands by Taiwan time, so the same QR works all 3 days).
 - [ ] **Font system (consistency + branding):** pick one type system for the screen and phone that fits 酸室 / wv branding, then apply it everywhere. Today it's a mix set in ~30 places: Noto Sans TC (Google Fonts, 200–900), Arial, Arial Black (`--num`, prices and numbers) and the system monospace (live log). Plan:
   1. Choose: one Chinese family + one Latin/number face (+ optional mono for the log), checking licences for screen/web use.
