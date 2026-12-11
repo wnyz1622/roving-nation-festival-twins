@@ -56,7 +56,7 @@ const mineIn=m=>mine.has(m.a.sid)||mine.has(m.b.sid);
 function matchRow(m,n){const hit=n&&(m.a.id===n||m.b.id===n),hi=mineIn(m)||hit,you=mine.has(m.a.sid)?m.a:mine.has(m.b.sid)?m.b:hit&&m.b.id===n?m.b:m.a,other=you===m.a?m.b:m.a,both=!!(m.a.social&&m.b.social);
  const why=esc(reasons(m.a,m.b,true).join(' · ')),found=both?'找到對方 '+esc(other.social):'';
  // my own match reads as one line: 你和 #0015都喜歡 烈鷹 - 我是一隻梭魚 (a looked-up number keeps the #a × #b line)
- const lines=mineIn(m)?`<div class="mw">你和 ${who(other)}${why}</div>${found?`<div class="mw"><b>${found}</b></div>`:''}`
+ const lines=mineIn(m)?`<div class="mw">你和 ${who(other)} ${why}</div>${found?`<div class="mw"><b>${found}</b></div>`:''}`
   :`<div class="mw">${why}</div>${hi?`<div class="mw"><b>${who(you)} × ${who(other)}${found?' · '+found:''}</b></div>`:''}`;
  return `<div class="mr${hi?' hi':''}"><div class="mt"><b>${who(m.a)} × ${who(m.b)}</b><span>${m.s}%</span></div>${lines}</div>`;}
 // your drink: SOURROOM menu style — numbered flavour row in its colour, the character, cold/hot + price

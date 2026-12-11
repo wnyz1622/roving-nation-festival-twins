@@ -48,16 +48,17 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 
 /* drink card: rows cropped straight from the SOURROOM menu (assets/drinks/menu/, cut from menu-reference.jpg) so the type is theirs;
    only the 為你推薦 header is live text */
-.pdrink{--brown:#231816;margin:0 0 12px;border:3px solid var(--k);overflow:hidden;text-align:center;background:var(--brown);flex:none} /* brown sampled from the menu, header yellow #faed00 from the 酸室 logo; every block outlined in black */
+.mr+.pdrink{margin-top:14px} /* gap between my match and the drink card */
+.pdrink{--brown:#231816;margin:0 0 12px;border:0;overflow:hidden;text-align:center;background:var(--brown);flex:none} /* brown sampled from the menu; no outer border (it was invisible on the black page and made the card look narrower than the match rows); blocks separated by black lines */
 .pdrink .k{display:flex;align-items:baseline;padding:7px 12px;background:var(--sr);color:var(--k);font:900 17px "Noto Sans TC",sans-serif}
 .pdrink.classic .k{background:var(--w)} /* classic row is yellow already: keep the header white there */
 .pdrink .flat{display:inline-block;font-style:normal;transform:scale(1.06,.94);transform-origin:left center}
 .pd-m{display:block;width:100%;height:auto;border-top:3px solid var(--k)}
 .pd-art{background:#fff;padding:10px;border-top:3px solid var(--k)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
 /* find-a-number box + the link to it under the form */
-.find{display:flex;align-items:stretch;border:2px solid var(--k);margin:0 0 10px;background:var(--w)}
+.find{display:flex;align-items:stretch;border:0;margin:0 0 10px;background:var(--w)}
 .find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num)}
-.find:focus-within{outline:3px solid var(--y);outline-offset:-2px}.find input:focus{outline:0} /* highlight the whole box, # included */
+.find:focus-within{outline:3px solid var(--y);outline-offset:0}.find input:focus{outline:0} /* highlight the whole box, # included */
 .find input[type=text]{height:48px;font:900 20px var(--num);letter-spacing:.06em}
 /* while empty the input itself takes the small placeholder font, so the hint sits centred instead of on the big digits' baseline */
 .find input[type=text]:placeholder-shown{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
