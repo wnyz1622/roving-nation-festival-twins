@@ -27,5 +27,5 @@ function tickTicker(dt){tx-=dt*MARQ;const f=track.firstElementChild;if(f&&tx+f.o
 // real phone submissions are bright; auto-crowd / demo lines are dim. Never shows handles.
 const LOGMAX=6,logEl=document.getElementById('log'),pad2=n=>String(n).padStart(2,'0');
 function logLine(p){const t=new Date(),ln=document.createElement('div');ln.className='ln'+(p.real?' real':'');
- ln.innerHTML=`<i>${pad2(t.getHours())}:${pad2(t.getMinutes())}:${pad2(t.getSeconds())}</i> ${who(p)}  ${esc(cityOf(p.city))} ${p.age}歲 ${signOf(p.sign)}  <b style="color:${p.band.col}">▸</b> `+picksOf(p).map(x=>`${esc(x.band.mono)} · ${esc(x.name)}`).join('  ＋  ');
+ ln.innerHTML=`<i>${pad2(t.getHours())}:${pad2(t.getMinutes())}:${pad2(t.getSeconds())}</i> ${who(p)}  ${esc(cityOf(p.city))} ${p.age}歲 ${signOf(p.sign)}  <b style="color:${p.band.col}">▸</b> `+picksOf(p).map(x=>`${esc(x.band.mono)}·${esc(x.name)}`).join(' + ');
  logEl.append(ln);while(logEl.childElementCount>LOGMAX)logEl.firstElementChild.remove();}
