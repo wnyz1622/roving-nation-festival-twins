@@ -10,8 +10,9 @@ function addProfile(d){const p={id:d.id||nextId++,sid:d.sid||null,band:d.band,so
  p.band.profiles.push(p);profiles.push(p);if(profiles.length>MAXP)retire();return p;}
 // keep the screen light: past MAXP listeners the oldest demo ones leave (real phone submissions stay longest)
 const MAXP=320;
-function retire(){const busy=new Set([cur.item,st.p&&st.p.item,st.a&&st.a.item,st.b&&st.b.item]);const v=profiles.find(q=>!q.real&&!busy.has(q.item))||profiles.find(q=>!busy.has(q.item));if(!v)return;
- const it=v.item;scene.remove(it.mesh);it.mat.dispose();items.splice(items.indexOf(it),1);profiles.splice(profiles.indexOf(v),1);v.band.profiles.splice(v.band.profiles.indexOf(v),1);
+function retire(){const busy=new Set([cur.item,st.p&&st.p.item,st.a&&st.a.item,st.b&&st.b.item]);const v=profiles.find(q=>!q.real&&!busy.has(q.item))||profiles.find(q=>!busy.has(q.item));if(v)removeProfile(v);}
+// take one listener off the screen: diamond, lines, band list, queue
+function removeProfile(v){const it=v.item;scene.remove(it.mesh);it.mat.dispose();items.splice(items.indexOf(it),1);profiles.splice(profiles.indexOf(v),1);v.band.profiles.splice(v.band.profiles.indexOf(v),1);
  for(let i=EDGES.length-1;i>=0;i--)if(EDGES[i].a===it||EDGES[i].b===it)EDGES.splice(i,1);queue=queue.filter(q=>q!==v);v.lbl=null;}
 function randomProfile(r=Math.random){const pb=()=>bands[Math.floor(Math.pow(r(),1.6)*NB)%NB],ps=b=>Math.floor(Math.pow(r(),1.8)*b.songs.length),b=pb(),s=ps(b);
  let b2=null,s2;if(r()<.55){b2=pb();s2=ps(b2);if(b2===b&&s2===s)b2=null;}

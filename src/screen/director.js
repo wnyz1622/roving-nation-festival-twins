@@ -34,7 +34,15 @@ let toastT;function toast(m){const t=document.getElementById('toast');t.textCont
 document.querySelector('#phone iframe').src='submit.html'+(BUS.mode==='local'?'?bus=local':''); /* phone panel uses the same mode as the screen */
 document.getElementById('phoneBtn').onclick=e=>{document.getElementById('phone').classList.toggle('hidden');e.target.classList.toggle('on');};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{queue=[];setMode(b.dataset.m);});
-let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!crowdOn;e.target.textContent='auto crowd: '+(crowdOn?'on':'off');e.target.classList.toggle('on',crowdOn);};
+let crowdOn=true,crowdT=0;function setCrowd(on){crowdOn=on;const b=document.getElementById('crowd');b.textContent='auto crowd: '+(on?'on':'off');b.classList.toggle('on',on);}
+document.getElementById('crowd').onclick=()=>setCrowd(!crowdOn);
+// clear fake: removes every demo / auto-crowd listener (and their matches in the marquee + log lines) and turns auto crowd off.
+// Real phone listeners stay. Turn auto crowd back on to bring fakes back gradually.
+document.getElementById('clearFake').onclick=()=>{setCrowd(false);
+ if((st.p&&!st.p.real)||(st.a&&!(st.a.real&&st.b.real)))setMode('drift');queue=queue.filter(p=>p.real);if(cur.item&&!cur.item.profile.real)cur.item=null;
+ profiles.filter(p=>!p.real).forEach(removeProfile);
+ for(let i=recentM.length-1;i>=0;i--)if(!recentM[i].real)recentM.splice(i,1);annQ=annQ.filter(a=>a.real!==false);bumpTicker();
+ document.querySelectorAll('#log .ln:not(.real)').forEach(l=>l.remove());toast('fake listeners cleared · '+profiles.length+' real');};
 document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.age>=18&&!x.real);if(!o)return;
  arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:null,reveal:false});};
 // sky: gradients after the macOS "Solar Gradients" wallpapers: 0 night, 1 pre-dawn, 2 dawn, 3 morning, 4 day, 5 sunset.
