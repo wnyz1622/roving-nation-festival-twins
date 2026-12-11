@@ -3,7 +3,7 @@
    heavy black type on yellow #f5e400 / lilac #c99bd0 / white blocks, bilingual labels with the English in (brackets) */
 :root{--sr:#faed00;--y:#fce907;--l:#d09acc;--w:#fff;--k:#000;--sky:#d8f4ff;--ground:#000;--num:"Arial Black","Arial",sans-serif} /* sampled from the menu image */
 html,body{height:100%;background:var(--ground)}
-body{display:flex;flex-direction:column;gap:12px;padding:18px 14px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
+body{color:var(--w);display:flex;flex-direction:column;gap:12px;padding:18px 14px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
 body.ping{box-shadow:inset 0 0 0 3px var(--y)}
 small{font-family:Arial,sans-serif;font-weight:400}
 /* header: SOURROOM × wv logo (the svg is black, inverted to white here) */

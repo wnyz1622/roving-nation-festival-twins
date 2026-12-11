@@ -68,7 +68,7 @@ function renderPortal(){if(!me)return;view=portalTab==='all'?'all':'portal';cons
  const tabs=`<div class="ptabs"><button class="${portalTab==='you'?'on':''}" data-t="you">我的編號 · ${who(me)}${mm.length?' <i class="dot"></i>':''}</button><button class="${portalTab==='all'?'on':''}" data-t="all">配對 · ${matchLog.length}</button></div>`;
  const wait=me.id==null?`傳送到大螢幕中…<br><span>請保持此頁開啟</span>`:`你的編號是 <b>${who(me)}</b><br>正在等待你的配對…<br><span>看看大螢幕，你的鑽石已經在上面了</span>`;
  let body;
- if(portalTab==='you'){body=(mm.length?`<div class="lab" style="color:var(--gold)">✦ 配對成功</div>${mm.slice().reverse().map(matchRow).join('')}`:`<div class="pwait">${wait}</div>`)+
+ if(portalTab==='you'){body=(mm.length?`<div class="lab" style="color:var(--sr)">✦ 配對成功</div>${mm.slice().reverse().map(matchRow).join('')}`:`<div class="pwait">${wait}</div>`)+
   drinkCard(D,me);}
  else body=findBox();
  ph.innerHTML=tabs+body;ph.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{portalTab=b.dataset.t;renderPortal();});
