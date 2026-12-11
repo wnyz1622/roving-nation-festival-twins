@@ -55,14 +55,14 @@ function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[s
   setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
  scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
 // stars: grainy, misty space over the sky on a low-res canvas (STAR_PX) scaled up without smoothing. A light field is built
-// from soft mist clouds, many small glows and a few big 4-point sparkles (some with a long thin streak); each frame every pixel
-// gets a soft haze in proportion to its light plus a speckle with that probability, so glows are made of random speckle that shimmers like film grain.
-const STAR_PX=2,STAR_N=110,SPARK_N=6,GRAIN=.005;
+// from soft mist clouds, many small glows and a few big 4-point sparkles (some with a long thin streak); every pixel gets a soft
+// haze in proportion to its light plus a speckle with that probability, so glows are made of random grain. Drawn once (static, no flicker).
+const STAR_PX=2,STAR_N=60,SPARK_N=4,GRAIN=.002;
 const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
 const SN=Float32Array.from({length:4096},()=>Math.random());
 function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
  const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
-let stars=[],mist=null,field=null,starImg=null,starLast=-1e9;
+let stars=[],mist=null,field=null,starImg=null;
 // one star's light as a small kernel: core glow + (sparkles) rotated 4-point arms, and sometimes a long vertical streak
 function stamp(big){const R=big?45+Math.floor(Math.random()*45):2+Math.floor(Math.random()*4),S=2*R+1,k=new Float32Array(S*S),rot=big?Math.random()*.8-.4:0,
   cs=Math.cos(rot),sn=Math.sin(rot),streak=big&&Math.random()<.45,core=big?4+Math.random()*4:.7+Math.random()*1;
@@ -74,13 +74,13 @@ function stamp(big){const R=big?45+Math.floor(Math.random()*45):2+Math.floor(Mat
 function sizeStars(){const W=Math.ceil(innerWidth/STAR_PX),H=Math.ceil(innerHeight/STAR_PX);starC.width=W;starC.height=H;starImg=starG.createImageData(W,H);
  mist=new Float32Array(W*H);field=new Float32Array(W*H);const blobs=Array.from({length:4},()=>({x:Math.random()*W,y:H*(.1+Math.random()*.75),rx:W*(.15+Math.random()*.2),ry:H*(.08+Math.random()*.12)}));
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=0;for(const c of blobs){const dx=(x-c.x)/c.rx,dy=(y-c.y)/c.ry;m+=Math.exp(-(dx*dx+dy*dy)*1.6);}
-   const n=snoise(x*.012,y*.02)*.6+snoise(x*.035,y*.05)*.4;mist[y*W+x]=GRAIN+Math.max(0,m*(n*1.6-.45))*.22;}
- stars=Array.from({length:STAR_N+SPARK_N},(_,i)=>({x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H),ph:Math.random()*6.28,sp:.4+Math.random()*1.4,b:.5+Math.random()*.5,...stamp(i<SPARK_N)}));starLast=-1e9;}
+   const n=snoise(x*.012,y*.02)*.6+snoise(x*.035,y*.05)*.4;mist[y*W+x]=GRAIN+Math.max(0,m*(n*1.6-.45))*.12;}
+ stars=Array.from({length:STAR_N+SPARK_N},(_,i)=>({x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H),ph:Math.random()*6.28,sp:.4+Math.random()*1.4,b:.5+Math.random()*.5,...stamp(i<SPARK_N)}));drawStars();}
 sizeStars();addEventListener('resize',sizeStars);
-function tickStars(now){if(now-starLast<110)return;starLast=now;const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000;field.set(mist);
- for(const s of stars){const tw=s.b*(.65+.35*Math.sin(t*s.sp+s.ph)),{R,S,k}=s;
+function drawStars(){const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer);field.set(mist);
+ for(const s of stars){const tw=s.b*.75,{R,S,k}=s;
   for(let j=0;j<S;j++){const y=s.y+j-R;if(y<0||y>=H)continue;const o=y*W,ko=j*S;for(let i=0;i<S;i++){const x=s.x+i-R;if(x>=0&&x<W)field[o+x]+=k[ko+i]*tw;}}}
- for(let i=0;i<px.length;i++){const f=field[i];const a=Math.min(255,f*90+(Math.random()<f*.85?120+f*90:0))|0;px[i]=a?(a<<24|0xffe6df)>>>0:0;} // ABGR #dfe6ff: soft haze (f*90) + random speckle
+ for(let i=0;i<px.length;i++){const f=field[i];const a=Math.min(200,f*55+(Math.random()<f*.6?80+f*70:0))|0;px[i]=a?(a<<24|0xffe6df)>>>0:0;} // ABGR #dfe6ff: soft haze (f*90) + random speckle
  starG.putImageData(starImg,0,0);}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
@@ -93,7 +93,7 @@ const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEvent
 const tanH=Math.tan(25*Math.PI/180),dv=new V(),pv=new V(),camT=new V(),look=new V(),lookT=new V(),tip=document.getElementById('tip');
 let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item:null};
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);tickStars(now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
  if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
  if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
  const m=st.mode,t=st.t;
