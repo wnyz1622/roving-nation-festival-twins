@@ -16,9 +16,9 @@ const pickBox=(i,first)=>`<select id="fBand${i}">${bandOpts(first)}</select><sel
 const Q=(n,zh,note,body)=>`<div class="q"><div class="ql"><em>0${n}</em>${zh}${note?`<small>${note}</small>`:''}</div><div class="qb">${body}</div></div>`;
 
 function showForm(){ph.innerHTML=`<div class="today">第 ${formDay} 天 · ${DAY_ZH[formDay-1]}</div>`
- +Q(1,'樂團與歌','',pickBox('','選樂團'))
- +Q(2,'第二個樂團與歌','選填',pickBox('2','略過'))
- +Q(3,'從哪裡來','',`<select id="fCity"><option value="">選城市</option>${CITIES.map((c,i)=>`<option value="${i}">${cityOf(i)}</option>`).join('')}</select>`)
+ +Q(1,'推薦一首歌吧','',pickBox('','選樂團'))
+ +Q(2,'再來一首','選填',pickBox('2','略過'))
+ +Q(3,'你從哪裡來','',`<select id="fCity"><option value="">選城市</option>${CITIES.map((c,i)=>`<option value="${i}">${cityOf(i)}</option>`).join('')}</select>`)
  +Q(4,'星座','',`<select id="fSign"><option value="">選星座</option>${SIGNZH.map((z,i)=>`<option value="${i}">${z}</option>`).join('')}</select>`)
  +Q(5,'年齡','',`<input id="fAge" type="number" inputmode="numeric" min="10" max="99" placeholder="例如 24">`)
  +Q(6,'Instagram','選填 · 18 歲以上',`<input id="fSoc" type="text" placeholder="@你的帳號" autocomplete="off">
