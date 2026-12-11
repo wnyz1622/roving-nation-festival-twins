@@ -21,7 +21,9 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 ## Live: 12/11 updates (merged to `main`)
 
 ### Big screen
-- **Background:** grainy misty space: 2px mist grain plus a few 1–2px stars that drift slowly and fade in and out (`#stars` canvas, `tickStars` in `director.js`; settings `MIST_PX`, `STAR_N`, `BREATH`, `STAR_DRIFT`).
+- **Background:** grainy misty space (2px mist grain + a few drifting 1–2px stars, `tickStars` in `director.js`). **Off by default** since PR #4 (`STARS=false`, "too distracting"); set it to `true` to bring it back.
+- **Sky (PR #4):** follows the real Taiwan time (`SKY_TIMES`), visits a dusk sky every `SKY_VISIT` s, dimmed by `SKY_DIM`. Ops button "sky" or the **B** key switches to a plain black background (remembered on the machine).
+- **Real matches only (PR #4):** ops button "clear fake" removes every auto-crowd / demo listener and turns auto crowd off; auto crowd adds one listener every 20 s only when the queue is short; cluster view lasts 16 s; demo matches never show handles.
 - **Marquees:** the top one (SOURROOM menu) runs slower than the bottom one (`PROMO_MARQ` / `MARQ` in `ticker.js`). Live log: tighter spacing between band · song and between the two picks.
 - **Trace line** (top left) now reads 有N位聽眾在聽〇〇, in a translucent "notification" pill.
 - **Match card:** 速配程度 above the %, "festival twins" removed, bottom line 你們都喜歡 band - song in a black pill. The cards morph through a few random shapes before settling (the right card a bit later). Bold #number. City / age / star sign as tags: city white, age black, star sign yellow or blue (one colour per match, never the same as a card).
