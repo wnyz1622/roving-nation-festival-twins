@@ -1,13 +1,14 @@
 /* ── phone/phone.css ── the audience phone page (also shown inside the screen's phone panel)
    STYLE: the SOURROOM menu — near-black ground, hard-edged boxes with 2px white rules, no rounded corners,
    heavy black type on yellow #f5e400 / lilac #c99bd0 / white blocks, bilingual labels with the English in (brackets) */
-:root{--y:#fce907;--l:#d09acc;--w:#fff;--k:#000;--sky:#d8f4ff;--ground:#000;--num:"Arial Black","Arial",sans-serif} /* sampled from the menu image */
+:root{--sr:#faed00;--y:#fce907;--l:#d09acc;--w:#fff;--k:#000;--sky:#d8f4ff;--ground:#000;--num:"Arial Black","Arial",sans-serif} /* sampled from the menu image */
 html,body{height:100%;background:var(--ground)}
-body{display:flex;flex-direction:column;gap:12px;padding:18px 14px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
+body{color:var(--w);display:flex;flex-direction:column;gap:12px;padding:18px 14px;max-width:480px;margin:0 auto;transition:box-shadow .3s}
 body.ping{box-shadow:inset 0 0 0 3px var(--y)}
 small{font-family:Arial,sans-serif;font-weight:400}
 /* header: SOURROOM × wv logo (the svg is black, inverted to white here) */
-.ph-h{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--w)}
+.ph-h{display:flex;align-items:center;gap:12px;padding-bottom:0}
+.ph-rule{display:flex;align-items:center;gap:6px;margin-top:-2px;color:var(--w);opacity:.6;font-size:9px;line-height:1}.ph-rule b{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--w) 0 3px,transparent 3px 6px)} /* ✦ ┈┈┈┈ ✦ under the logos */
 .ph-sr{height:22px;width:auto} /* same height as the wv logo */
 .ph-h i{font-style:normal;color:#777;font-size:16px}.ph-h .ph-wv{height:22px;filter:invert(1)}
 #phBody{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0;padding-right:2px}
@@ -35,31 +36,32 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 #phBody button.go:active{background:var(--w)}
 
 /* ── portal ── */
-.ptabs{display:flex;border:2px solid var(--w);margin-bottom:10px}.ptabs button{flex:1;min-height:40px;font:900 13px Arial,"Noto Sans TC",sans-serif;letter-spacing:.04em;background:var(--k);color:var(--w);border:0}
-.ptabs button+button{border-left:2px solid var(--w)}.ptabs button.on{background:var(--w);color:var(--k)}
-.ptabs .dot{display:inline-block;width:8px;height:8px;background:var(--y);vertical-align:middle;margin-left:6px}
+/* tabs + waiting box: no outlines, text in the 酸室 logo yellow --sr; active tab = full yellow + underline, other tab dimmed */
+.ptabs{display:flex;margin-bottom:10px}.ptabs button{flex:1;min-height:40px;font:900 13px Arial,"Noto Sans TC",sans-serif;letter-spacing:.04em;background:var(--k);color:var(--sr);opacity:.5;border:0;border-bottom:3px solid transparent}
+.ptabs button.on{opacity:1;border-bottom-color:var(--sr)}
+.ptabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a3fc4;vertical-align:middle;margin-left:0;position:relative;top:-1px} /* match notification dot, royal blue like the screen's top marquee */
 .lab{font:900 13px Arial,sans-serif;letter-spacing:.08em;color:var(--y);margin:4px 0 6px}
-.mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k)}
+.mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k);border-color:var(--y)} /* my match: no white outline */
 .mr .mt{display:flex;justify-content:space-between;font:900 16px Arial,sans-serif}.mr .mt span{color:var(--y)}.mr.hi .mt span{color:var(--k)}
 .mr .mw{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}.mr.hi .mw{color:#333}
-.pwait{border:2px solid var(--w);background:var(--k);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--y)}.pwait span{color:#999;font-size:12px}
+.pwait{background:var(--k);color:var(--sr);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--sr)}.pwait span{color:var(--sr);opacity:.7;font-size:12px}
 
-/* drink card: SOURROOM menu look — hard-edged blocks, flavour colour --fc (yellow classic / lilac juniper) */
-.pdrink{margin:0 0 12px;border:2px solid var(--w);overflow:hidden;text-align:center;background:var(--k);flex:none}
-.pdrink .k{display:flex;justify-content:space-between;padding:8px 12px;background:var(--w);color:var(--k);font-size:13px;font-weight:700}.pdrink .k span{font:900 13px Arial,sans-serif}
-.pd-row{display:flex;align-items:stretch;border-top:2px solid var(--w)}
-.pd-n{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:var(--k);color:var(--fc);font:900 30px/1 var(--num)}
-.pd-name{flex:1;background:var(--fc);color:var(--k);text-align:left;padding:8px 12px}.pd-name b{display:block;font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.2}.pd-name small{font-size:12px}
-.pdrink.inv .pd-n{background:var(--fc);color:var(--k);border-right:2px solid var(--w)}.pdrink.inv .pd-name{background:var(--k);color:var(--fc)}
-.pd-art{background:#fff;padding:10px;border-top:2px solid var(--w)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
-.pd-price{display:flex;border-top:2px solid var(--w);background:var(--w);color:var(--k);text-align:left}.pd-price span{flex:1;padding:6px 12px;font-size:17px;font-weight:700}.pd-price em{font:11px Arial,sans-serif;font-style:normal;color:#555;margin-left:4px}
-.pd-price b{flex:none;width:76px;border-left:2px solid var(--k);display:flex;align-items:center;justify-content:center;font:900 22px var(--num)}
-.pd-price.foam{background:var(--sky);border-top-color:var(--k)}
-.pdrink .k small{font-size:11px;margin-right:auto;margin-left:6px;color:#444}
+/* drink card: rows cropped straight from the SOURROOM menu (assets/drinks/menu/, cut from menu-reference.jpg) so the type is theirs;
+   only the 為你推薦 header is live text */
+.mr+.pdrink{margin-top:14px} /* gap between my match and the drink card */
+.pdrink{--brown:#231816;margin:0 0 12px;border:0;overflow:hidden;text-align:center;background:var(--brown);flex:none} /* brown sampled from the menu; no outer border (it was invisible on the black page and made the card look narrower than the match rows); blocks separated by black lines */
+.pdrink .k{display:flex;align-items:baseline;padding:7px 12px;background:var(--sr);color:var(--k);font:900 17px "Noto Sans TC",sans-serif}
+.pdrink.classic .k{background:var(--w)} /* classic row is yellow already: keep the header white there */
+.pdrink .flat{display:inline-block;font-style:normal;transform:scale(1.06,.94);transform-origin:left center}
+.pd-m{display:block;width:100%;height:auto;border-top:3px solid var(--k)}
+.pd-art{background:#fff;padding:10px;border-top:3px solid var(--k)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
 /* find-a-number box + the link to it under the form */
-.find{display:flex;align-items:stretch;border:2px solid var(--w);margin:0 0 10px;background:var(--w)}
-.find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num);border-right:2px solid var(--k)}
-.find input[type=text]{font:900 20px var(--num);letter-spacing:.06em}
+.find{display:flex;align-items:stretch;border:0;margin:0 0 10px;background:var(--w)}
+.find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num)}
+.find:focus-within{outline:3px solid var(--y);outline-offset:0}.find input:focus{outline:0} /* highlight the whole box, # included */
+.find input[type=text]{height:48px;font:900 20px var(--num);letter-spacing:.06em}
+/* while empty the input itself takes the small placeholder font, so the hint sits centred instead of on the big digits' baseline */
+.find input[type=text]:placeholder-shown{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
 .find input::placeholder{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
 #phBody button.look{background:none;border:0;color:#bbb;font-size:13px;text-decoration:underline;padding:6px 0 14px;text-align:left}
 #phBody button.look small{font-size:11px}

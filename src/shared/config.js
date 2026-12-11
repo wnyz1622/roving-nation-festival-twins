@@ -21,7 +21,7 @@ const PROMO={intro:'[short intro — add text here]',
  credits:'created by',logo:'assets/wv_black.svg',handle:'@whnvr.co'};
 const FLAVOURS={
  classic:{n:1,zh:'酸室超經典',en:'super-duper classic cola',mark:'★',col:'#fce907',img:'assets/drinks/classic-lemon.png'},
- juniper:{n:2,zh:'草本杜松子',en:'juniper berry cola',mark:'●',col:'#d09acc',inv:true,img:'assets/drinks/juniper.png'}};
+ juniper:{n:2,zh:'草本杜松子',en:'juniper berry cola',mark:'●',col:'#d09acc',inv:true,img:'assets/drinks/classic-lemon.png'}};
 const TEMPS={cold:{zh:'冷飲',en:'cold'},hot:{zh:'熱飲',en:'hot'}};
 // genre → flavour (20 bands each with the current GENRE list)
 const FLAVOUR_OF={'indie rock':'classic','punk & heavy':'classic','pop rock':'juniper','city pop & funk':'juniper','indie pop & folk':'juniper'};

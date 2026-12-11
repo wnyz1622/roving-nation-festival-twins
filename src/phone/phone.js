@@ -51,24 +51,31 @@ function join(d){me={...hydrate(d),id:d.id||null};mine.add(d.sid);portalTab='you
 // matches from the screen: band keys → band objects so reasons() / who() work the same as on the screen
 BUS.onMatch(raw=>{const m={a:hydrate(raw.a),b:hydrate(raw.b),s:raw.s};if(!m.a.band||!m.b.band)return;matchLog.push(m);
  if(mineIn(m)){portalTab='you';if(navigator.vibrate)navigator.vibrate([80,60,80]);document.body.classList.add('ping');setTimeout(()=>document.body.classList.remove('ping'),2400);}
- if(view==='look'||view==='all')refreshFind();else if(me&&view==='portal')renderPortal();});
+ if(view==='look'||view==='all'){refreshFind();refreshTabs();}else if(me&&view==='portal')renderPortal();});
 const mineIn=m=>mine.has(m.a.sid)||mine.has(m.b.sid);
 function matchRow(m,n){const hit=n&&(m.a.id===n||m.b.id===n),hi=mineIn(m)||hit,you=mine.has(m.a.sid)?m.a:mine.has(m.b.sid)?m.b:hit&&m.b.id===n?m.b:m.a,other=you===m.a?m.b:m.a,both=!!(m.a.social&&m.b.social);
- return `<div class="mr${hi?' hi':''}"><div class="mt"><b>${who(m.a)} × ${who(m.b)}</b><span>${m.s}%</span></div><div class="mw">${esc(reasons(m.a,m.b,true).join(' · '))}</div>${hi?`<div class="mw"><b>${mineIn(m)?'你':who(you)} × ${who(other)}${both?' · 找到對方 '+esc(other.social):''}</b></div>`:''}</div>`;}
+ const why=esc(reasons(m.a,m.b,true).join(' · ')),found=both?'找到對方 '+esc(other.social):'';
+ // my own match reads as one line: 你和 #0015都喜歡 烈鷹 - 我是一隻梭魚 (a looked-up number keeps the #a × #b line)
+ const lines=mineIn(m)?`<div class="mw">你和 ${who(other)} ${why}</div>${found?`<div class="mw"><b>${found}</b></div>`:''}`
+  :`<div class="mw">${why}</div>${hi?`<div class="mw"><b>${who(you)} × ${who(other)}${found?' · '+found:''}</b></div>`:''}`;
+ return `<div class="mr${hi?' hi':''}"><div class="mt"><b>${who(m.a)} × ${who(m.b)}</b><span>${m.s}%</span></div>${lines}</div>`;}
 // your drink: SOURROOM menu style — numbered flavour row in its colour, the character, cold/hot + price
 // a recommendation, not a voucher (band genre → flavour, sign element → cold/hot)
-function drinkCard(D,p){const F=D.f,T=D.t;
- return `<div class="pdrink${F.inv?' inv':''}" style="--fc:${F.col}"><div class="k">為你推薦<span>${esc(BAR.name)}</span></div>
- <div class="pd-row"><div class="pd-n">${F.n}</div><div class="pd-name"><b>${F.zh}</b></div></div>
- <div class="pd-art"><img src="${F.img}" alt="${esc(F.zh)}"></div>
- <div class="pd-price"><span>${T.zh}</span><b>${BAR.price}</b></div>
- <div class="pd-price foam"><span>${BAR.foam.zh}</span><b>${BAR.foam.price}</b></div>
+function drinkCard(D,p){const F=D.f,T=D.t,M='assets/drinks/menu/';
+ return `<div class="pdrink ${D.flavour}" style="--fc:${F.col}"><div class="k"><i class="flat">為你推薦</i></div>
+ <img class="pd-m" src="${M+D.flavour}.jpg" alt="${F.n} ${esc(F.zh)} (${esc(F.en)})">
+ <div class="pd-art"><img src="${F.img}" alt=""></div>
+ <img class="pd-m" src="${M+D.temp}.jpg" alt="${T.zh} ${BAR.price}">
+ <img class="pd-m foam" src="${M}foam.jpg" alt="${esc(BAR.foam.zh)} ${BAR.foam.price}">
 </div>`;}
+const tabYou=()=>`我的編號 · ${who(me)}${matchLog.some(mineIn)?' <i class="dot"></i>':''}`,tabAll=()=>`配對 · ${matchLog.length}`;
+// on the 配對 tab a new match refreshes the list only (keeps the number box focused), so update the tab labels too
+function refreshTabs(){const b=document.querySelectorAll('.ptabs button');if(b.length===2&&me){b[0].innerHTML=tabYou();b[1].innerHTML=tabAll();}}
 function renderPortal(){if(!me)return;view=portalTab==='all'?'all':'portal';const mm=matchLog.filter(mineIn),d=drinkOf(me),D=DRINKS[d];
- const tabs=`<div class="ptabs"><button class="${portalTab==='you'?'on':''}" data-t="you">你 · ${who(me)}${mm.length?' <i class="dot"></i>':''}</button><button class="${portalTab==='all'?'on':''}" data-t="all">配對 · ${matchLog.length}</button></div>`;
+ const tabs=`<div class="ptabs"><button class="${portalTab==='you'?'on':''}" data-t="you">${tabYou()}</button><button class="${portalTab==='all'?'on':''}" data-t="all">${tabAll()}</button></div>`;
  const wait=me.id==null?`傳送到大螢幕中…<br><span>請保持此頁開啟</span>`:`你的編號是 <b>${who(me)}</b><br>正在等待你的配對…<br><span>看看大螢幕，你的鑽石已經在上面了</span>`;
  let body;
- if(portalTab==='you'){body=(mm.length?`<div class="lab" style="color:var(--gold)">✦ 配對成功</div>${mm.slice().reverse().map(matchRow).join('')}`:`<div class="pwait">${wait}</div>`)+
+ if(portalTab==='you'){body=(mm.length?`<div class="lab" style="color:var(--sr)">✦ 配對成功</div>${mm.slice().reverse().map(matchRow).join('')}`:`<div class="pwait">${wait}</div>`)+
   drinkCard(D,me);}
  else body=findBox();
  ph.innerHTML=tabs+body;ph.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{portalTab=b.dataset.t;renderPortal();});
@@ -80,8 +87,8 @@ let view='form',findQ='';
 const findNum=q=>{const n=parseInt(String(q).replace(/\D/g,''),10);return n>0?n:0;};
 function findList(){const n=findNum(findQ),rows=n?matchLog.filter(m=>m.a.id===n||m.b.id===n):matchLog;
  if(n&&!rows.length)return `<div class="pwait"><b>${who({id:n})}</b> 還沒有配對<br><span>大螢幕出現配對後，這裡會馬上更新</span></div>`;
- return rows.length?rows.slice().reverse().map(m=>matchRow(m,n)).join(''):`<div class="pwait"><span>今晚還沒有配對</span></div>`;}
-const findBox=()=>`<div class="find"><span>#</span><input id="fFind" type="text" inputmode="numeric" maxlength="5" placeholder="輸入編號，例如 0001" value="${esc(findQ)}" autocomplete="off"></div><div id="fList">${findList()}</div>`;
+ return rows.length?rows.slice().reverse().map(m=>matchRow(m,n)).join(''):`<div class="pwait"><span>今日還沒有配對</span></div>`;}
+const findBox=()=>`<div class="find"><span>#</span><input id="fFind" type="text" inputmode="numeric" maxlength="4" placeholder="輸入編號，例如 0001" value="${esc(findQ)}" autocomplete="off"></div><div id="fList">${findList()}</div>`;
 function refreshFind(){const l=document.getElementById('fList');if(l)l.innerHTML=findList();}
 function wireFind(){const i=document.getElementById('fFind');if(i)i.oninput=()=>{findQ=i.value;refreshFind();};}
 function showLookup(){view='look';ph.innerHTML=`<div class="qhead">查詢編號</div>`+findBox()
