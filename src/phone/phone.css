@@ -39,7 +39,7 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 /* tabs + waiting box: no outlines, text in the 酸室 logo yellow --sr; active tab = full yellow + underline, other tab dimmed */
 .ptabs{display:flex;margin-bottom:10px}.ptabs button{flex:1;min-height:40px;font:900 13px Arial,"Noto Sans TC",sans-serif;letter-spacing:.04em;background:var(--k);color:var(--sr);opacity:.5;border:0;border-bottom:3px solid transparent}
 .ptabs button.on{opacity:1;border-bottom-color:var(--sr)}
-.ptabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a3fc4;vertical-align:middle;margin-left:6px;position:relative;top:-2px} /* match notification dot, royal blue like the screen's top marquee */
+.ptabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a3fc4;vertical-align:middle;margin-left:6px;position:relative;top:-1px} /* match notification dot, royal blue like the screen's top marquee */
 .lab{font:900 13px Arial,sans-serif;letter-spacing:.08em;color:var(--y);margin:4px 0 6px}
 .mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k);border-color:var(--y)} /* my match: no white outline */
 .mr .mt{display:flex;justify-content:space-between;font:900 16px Arial,sans-serif}.mr .mt span{color:var(--y)}.mr.hi .mt span{color:var(--k)}
