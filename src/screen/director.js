@@ -81,7 +81,8 @@ document.getElementById('skyBtn').onclick=()=>setBlack(!skyBlack);
 // to its light plus a speckle where the light beats the cell's own fixed random threshold (grain moves with its star, no flicker).
 // Stars and patches of mist breathe slowly, each on its own phase, so light swells here while it fades there.
 const MIST_PX=2,STAR_N=30,GRAIN=.0015,BREATH=9,STAR_DRIFT=[1,3.5]; // BREATH: seconds per breath (varies per star); STAR_DRIFT: px/s range
-const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
+const STARS=false; /* stars + mist over the sky: off (too distracting); true brings them back */
+const starC=document.createElement('canvas');starC.id='stars';if(!STARS)starC.style.display='none';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
 const SN=Float32Array.from({length:4096},()=>Math.random());
 function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
  const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
@@ -99,7 +100,7 @@ function sizeStars(){const W=innerWidth,H=innerHeight;starC.width=W;starC.height
    const n=snoise(x*.012,y*.02)*.6+snoise(x*.035,y*.05)*.4;mist[y*MW+x]=Math.max(0,m*(n*1.6-.45))*.09;mph[y*MW+x]=snoise(x*.006+20,y*.009+20)*12.6;}
  stars=Array.from({length:STAR_N},()=>makeStar(W,H));starLast=-1e9;}
 sizeStars();addEventListener('resize',sizeStars);
-function tickStars(now){if(now-starLast<120)return;const dt=Math.min(1,(now-starLast)/1000);starLast=now;
+function tickStars(now){if(!STARS||now-starLast<120)return;const dt=Math.min(1,(now-starLast)/1000);starLast=now;
  const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000,mw=6.28/(BREATH*1.6),P=MIST_PX;
  for(let my=0;my<MH;my++)for(let mx=0;mx<MW;mx++){const i=my*MW+mx,m=mist[i],a=hazeA(GRAIN+(m&&m*(.55+.45*Math.sin(t*mw+mph[i]))),thr[i]),c=a?(a<<24|STAR_RGB)>>>0:0;
   for(let y=my*P;y<Math.min(H,my*P+P);y++){const o=y*W;for(let x=mx*P;x<Math.min(W,mx*P+P);x++)px[o+x]=c;}}
