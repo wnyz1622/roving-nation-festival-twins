@@ -3,8 +3,9 @@
    PICTURE: 3D field of faceted diamonds around star-like band nodes, a scrolling 跑馬燈 announcement bar along the bottom
    LAYOUT: screen = stage display; departure board docked bottom; operator + phone simulator float on top */
 :root{--sr:#faed00;--ink:#fff;--bg:#29282B;--top:38px;--board:38px} /* bottom marquee same height as the top one */
-/* sky: dusk gradient after the macOS "Solar Gradients" wallpaper — navy → indigo → purple → pink → orange at the horizon */
-#sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#0d1433 0%,#1c1f5a 28%,#41307a 50%,#7a3a86 66%,#c2507c 82%,#f08c5a 100%)}
+/* sky: rotating gradient layers built in director.js (SKIES); each fades in over the previous one */
+#sky{position:fixed;inset:0;z-index:-1;background:#000724}
+#sky .sk{position:absolute;inset:0;opacity:0;transition-property:opacity;transition-timing-function:linear}#sky .sk.on{opacity:1}
 html{background:var(--bg)}body{background:transparent}
 html,body{height:100%;overflow:hidden}
 canvas{display:block;position:fixed;inset:0}

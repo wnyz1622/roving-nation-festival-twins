@@ -37,8 +37,23 @@ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{queue=[];setMode
 let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!crowdOn;e.target.textContent='auto crowd: '+(crowdOn?'on':'off');e.target.classList.toggle('on',crowdOn);};
 document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.social&&x.age>=18&&!x.real);if(!o)return;
  arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
-// background: one flat colour (also set as --bg in screen.css); fog uses it too so far diamonds melt into it
-const BG=0x1c1f5a; // fog = the indigo of the sky gradient (screen.css #sky), so far diamonds fade into the skyscene.fog.color.setHex(BG);
+// sky: gradients after the macOS "Solar Gradients" wallpapers, cross-fading in a day cycle (night → pre-dawn → dawn → morning → day → sunset).
+// each = colours sampled top→bottom at the SKY_AT stops (%). The fog follows each sky's 45% colour so far diamonds melt into it.
+const SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKIES=[
+ ['#000724','#000a2b','#020f33','#091643','#102057','#192e6d','#293d87','#3a509b','#4f63a7','#5c70ac'],
+ ['#151635','#181b3c','#212148','#2c2a53','#3c3763','#504872','#6e5d7b','#906e70','#b57e5a','#cf894a'],
+ ['#181932','#1d1e3a','#242543','#2e2f4d','#3e3d5c','#535068','#71646f','#927764','#ba8a53','#d49546'],
+ ['#29419b','#3047a5','#3851b5','#455fc5','#5972d5','#7488de','#9aa3da','#cbbec0','#f9d29b','#ffda82'],
+ ['#2e50cb','#3358d7','#3b61e5','#486ff9','#5a81fe','#7298ff','#95b2fe','#bfcdfc','#ece2d9','#ffedc1'],
+ ['#292e6d','#303477','#393d82','#484a90','#605c9f','#8072a5','#a98b9c','#d69c7b','#ffac58','#ffaf42']];
+const skyL=SKIES.map(c=>{const d=document.createElement('div');d.className='sk';d.style.transitionDuration=SKY_FADE+'s';
+ d.style.background='linear-gradient(180deg,'+c.map((h,i)=>h+' '+SKY_AT[i]+'%').join(',')+')';document.getElementById('sky').append(d);return d;});
+let skyI=0,skyAt=performance.now(),skyZ=1;const skyFog=new THREE.Color(SKIES[0][3]);skyL[0].classList.add('on');scene.fog.color.copy(skyFog);
+// the next sky fades in on top; the one below is switched off once it is covered
+// timed by the clock (not the capped frame dt) so a slow frame rate can't stretch the cycle
+function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[skyI];skyI=(skyI+1)%SKIES.length;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
+  setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
+ scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
 // operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
@@ -50,7 +65,7 @@ const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEvent
 const tanH=Math.tan(25*Math.PI/180),dv=new V(),pv=new V(),camT=new V(),look=new V(),lookT=new V(),tip=document.getElementById('tip');
 let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item:null};
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
  if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
  if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
  const m=st.mode,t=st.t;
