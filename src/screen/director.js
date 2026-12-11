@@ -60,7 +60,12 @@ let skyI=wantSky(),skyAt=0,skyZ=1;const skyFog=new THREE.Color(SKIES[skyI][3]);s
 // timed by the clock (not the capped frame dt) so a slow frame rate can't stretch the cycle
 function tickSky(dt,now){if(now-skyAt>1000){skyAt=now;const w=wantSky();if(w!==skyI){const prev=skyL[skyI];skyI=w;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
   setTimeout(()=>{if(prev!==skyL[skyI])prev.classList.remove('on');},SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}}
- scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
+ scene.fog.color.lerp(skyBlack?BLACK:skyFog,Math.min(1,dt*3/SKY_FADE));}
+// sky: black = plain black background, no gradients / stars (ops button "sky", or the B key). Remembered on this machine.
+const BLACK=new THREE.Color(0);let skyBlack=false;
+function setBlack(on){skyBlack=on;document.body.classList.toggle('black',on);document.getElementById('skyBtn').textContent='sky: '+(on?'black':'time');try{localStorage.setItem('rnf-sky-black',on?'1':'');}catch(e){}}
+try{setBlack(localStorage.getItem('rnf-sky-black')==='1');}catch(e){}
+document.getElementById('skyBtn').onclick=()=>setBlack(!skyBlack);
 // stars: grainy, misty space over the sky on a canvas at CSS-pixel resolution. Mist is a soft field on a MIST_PX grid; each star
 // is a small soft glow whose grain is 1–2px (random per star) and drifts very slowly. Every cell gets a soft haze in proportion
 // to its light plus a speckle where the light beats the cell's own fixed random threshold (grain moves with its star, no flicker).
@@ -95,9 +100,9 @@ function tickStars(now){if(now-starLast<120)return;const dt=Math.min(1,(now-star
  starG.putImageData(starImg,0,0);}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
-// operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
+// operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1. B toggles the black sky.
 if(new URLSearchParams(location.search).get('ops')==='1')document.body.classList.add('ops');
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();else if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('ops');});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();else if((e.key==='b'||e.key==='B')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))setBlack(!skyBlack);else if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('ops');});
 
 // render loop: timers → camera → diamonds → lines → detection boxes → browsing cursor
 const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEventListener('resize',()=>{BH=BOARD.offsetHeight;});
