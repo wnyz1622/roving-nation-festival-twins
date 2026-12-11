@@ -46,13 +46,12 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
  g.font=`700 ${fsm*1.25}px Arial,${FONT}`;g.fillText(D(who(p),1.05,.35),L,Y(Rr-2)+u*.24);}
 // pre-rendered tag + info per listener (drawn once, then just scaled each frame — text is the expensive part)
 const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createElement('canvas'),g=c.getContext('2d'),col=p.band.col,l1=songName(p.band,p.song,p.other),l2=p.band.mono,f1=17*LS,f2=13*LS,pad=6*LS; /* tag font sizes (px at full size): song 17, band / info 13 */
- // bolder for legibility over the sky: song 700, band 500; city/age/sign 500 with a dark outline + soft shadow (no fill behind them)
+ // bolder for legibility over the sky: song 700, band 500, city/age/sign 500
  g.font=`700 ${f1}px Arial,${FONT}`;const w1=g.measureText(l1).width;g.font=`500 ${f2}px Arial,${FONT}`;const w2=g.measureText(l2).width;
  g.font=`500 ${f2}px ${FONT}`;const info=[cityOf(p.city),String(p.age),signOf(p.sign)],wi=Math.max(...info.map(t=>g.measureText(t).width));
  const tw=Math.ceil(Math.max(w1,w2)+pad*2),th=Math.ceil(f1+f2+pad*2+3*LS);c.width=Math.max(tw,Math.ceil(wi+pad*2));c.height=Math.ceil(th+pad+3*f2*1.6);
  g.textBaseline='top';g.fillStyle=col;g.fillRect(0,0,tw,th);g.fillStyle=p.band.ink;g.font=`700 ${f1}px Arial,${FONT}`;g.fillText(l1,pad,pad);g.font=`500 ${f2}px Arial,${FONT}`;g.fillText(l2,pad,pad+f1+3*LS);
- g.font=`500 ${f2}px ${FONT}`;g.lineJoin='round';g.lineWidth=1.6*LS;g.strokeStyle='rgba(0,0,0,.85)';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3*LS;
- info.forEach((t,i)=>g.strokeText(t,pad,th+pad+i*f2*1.6));g.shadowBlur=0;g.fillStyle=col;info.forEach((t,i)=>g.fillText(t,pad,th+pad+i*f2*1.6));return p.lbl={c,th};}
+ g.font=`500 ${f2}px ${FONT}`;g.fillStyle=col;info.forEach((t,i)=>g.fillText(t,pad,th+pad+i*f2*1.6));return p.lbl={c,th};}
 function boxFace(el,p,lag=0,sign=null){ // lag: s the shape morph starts later (so the two cards don't change in sync); sign: tag colour
  el.style.setProperty('--c',p.band.col);el.style.setProperty('--k',p.band.ink);el.innerHTML='<canvas class="cv"></canvas><div class="so"></div>';
  el.querySelector('.so').style.top=((cardRows(p)-3+.15)/cardRows(p)*100)+'%'; /* the handle row, see cardRows */const cv=el.querySelector('canvas'),t0=performance.now();
