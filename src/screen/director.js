@@ -162,7 +162,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSk
    NX.globalAlpha=b.a;NX.strokeStyle=c;if(!it.profile)continue;NX.lineWidth=hot?2:1;NX.strokeRect(Math.round(b.x-b.w)+.5,Math.round(b.y-b.h)+.5,Math.round(b.w*2),Math.round(b.h*2));
    // universal format for every box: tag = song (13px) / band (10px); inside = city, age, sign (10px); frame only when too small to read
    const p=it.profile;if(!p)continue;
-   const sc=clamp(b.h/80,.55,1); /* tag scale by box size; far tags no smaller than 55% */
+   const sc=clamp(b.h/80,.65,1); /* tag scale by box size; far tags no smaller than 65% */
    if(b.h<9)continue;const L1=labelOf(p),k=sc/LS;NX.drawImage(L1.c,Math.round(b.x-b.w),Math.round(b.y-b.h-L1.th*k),L1.c.width*k,L1.c.height*k);}
   NX.globalAlpha=1;}
  // browsing cursor: which diamond the camera is "reading" during drift / up next
