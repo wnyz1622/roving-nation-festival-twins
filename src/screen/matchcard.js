@@ -45,7 +45,7 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
    g.fillStyle=TG[i][1];g.fillText(D(s,.8+i*.08,.5),x+pd(),y+(h-fs)/2+fs*.04-.5);x+=w+gap();});g.fillStyle=ink;}
  g.font=`700 ${fsm*1.25}px Arial,${FONT}`;g.fillText(D(who(p),1.05,.35),L,Y(Rr-2)+u*.24);}
 // pre-rendered tag + info per listener (drawn once, then just scaled each frame — text is the expensive part)
-const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createElement('canvas'),g=c.getContext('2d'),col=p.band.col,l1=songName(p.band,p.song,p.other),l2=p.band.mono,f1=13*LS,f2=10*LS,pad=5*LS;
+const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createElement('canvas'),g=c.getContext('2d'),col=p.band.col,l1=songName(p.band,p.song,p.other),l2=p.band.mono,f1=17*LS,f2=13*LS,pad=6*LS; /* tag font sizes (px at full size): song 17, band / info 13 */
  // bolder for legibility over the sky: song 700, band 500; city/age/sign 500 with a dark outline + soft shadow (no fill behind them)
  g.font=`700 ${f1}px Arial,${FONT}`;const w1=g.measureText(l1).width;g.font=`500 ${f2}px Arial,${FONT}`;const w2=g.measureText(l2).width;
  g.font=`500 ${f2}px ${FONT}`;const info=[cityOf(p.city),String(p.age),signOf(p.sign)],wi=Math.max(...info.map(t=>g.measureText(t).width));
