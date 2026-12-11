@@ -24,11 +24,11 @@ canvas{display:block;position:fixed;inset:0}
 .an.m .tag{color:#000;background:var(--gold);border-color:var(--gold)}.an.m b{font-weight:300;color:var(--gold)}
 .an.n .tag{color:var(--gold);border-color:var(--gold)}
 .an i{font-style:normal;color:var(--mute)}
-#promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:#fff;color:#000;overflow:hidden;display:flex;align-items:center;z-index:2}
+#promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:#d8f4ff;color:#000;overflow:hidden;display:flex;align-items:center;z-index:2}
 #promoTrack{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;font-size:20px;letter-spacing:.04em;animation:promoRoll 60s linear infinite}
 #promoTrack small{font:13px Arial,sans-serif;color:#555}#promoTrack b{font:900 19px var(--num,Arial);margin-left:4px}
 .pm,.pm-sep{flex:none}.pm-sr{height:20px;vertical-align:middle;margin-right:2px;position:relative;top:-1px} /* same height as .pm-logo */.pm-logo{height:20px;vertical-align:middle;margin:0 4px 2px} /* items centred on the text line */
-.pm-sep{width:var(--top);text-align:center;color:#000;opacity:.5;position:relative;top:-1px} /* square gap: as wide as the bar is tall */
+.pm-sep{width:var(--top);text-align:center;color:#000;position:relative;top:-1px} /* square gap: as wide as the bar is tall; bar = yogurt-foam blue #d8f4ff from the menu */
 /* optical centring (measured): CJK text sits ~1px high, the ✦ ~1px low; menu images stay put */
 .pm{position:relative;top:1px}.pm:has(.pm-menu){top:0}
 .pm-menu{display:flex;height:var(--top);background:#000;gap:2px;padding:0 2px}.pm-menu img{height:100%;width:auto;display:block}
