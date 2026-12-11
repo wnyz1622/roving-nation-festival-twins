@@ -12,11 +12,11 @@ const glyph=c=>/\s/.test(c)?c:/[\u3040-\u30ff]/.test(c)?POOL_K[Math.random()*POO
 const decode=(t,k)=>{const a=[...t],n=Math.floor(a.length*clamp(k,0,1));return a.slice(0,n).join('')+a.slice(n).map(glyph).join('');};
 // card rows: border · (band, song, song) per pick · city/age/sign · handle (.so) · #number · border  →  3×picks + 5 rows
 const cardRows=p=>3*picksOf(p).length+5,FORM=1.2,FORM_N=4,FORM_LAG=.35; // FORM: seconds the shape takes to settle; FORM_N: shapes it passes through first; FORM_LAG: right card starts later
-// card info tags (city, age, sign): 3 of these [background, text] per card, picked per listener; a colour too close to the
-// card's own fill is left out (no yellow tag on a yellow card, no blue on blue)
-const TAGS=[['#ffffff','#000'],['#000000','#fff'],['#faed00','#000'],['#1a3fc4','#fff']],hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-function tagsFor(p){const c=hexRGB(p.band.col),ok=TAGS.filter(([bg])=>{const d=hexRGB(bg);return Math.hypot(d[0]-c[0],d[1]-c[1],d[2]-c[2])>130;}),q=rng(p.id*53+5);
- for(let i=ok.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[ok[i],ok[j]]=[ok[j],ok[i]];}return ok.slice(0,3);}
+// card info tags [background, text]: city white, age black, sign 酸室 yellow or marquee blue (picked per listener, never
+// the colour closest to the card's own fill: no yellow on a yellow card, no blue on blue)
+const TAG_CITY=['#fff','#000'],TAG_AGE=['#000','#fff'],TAG_SIGN=[['#faed00','#000'],['#1a3fc4','#fff']],hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function tagsFor(p){const c=hexRGB(p.band.col),dist=bg=>{const d=hexRGB(bg);return Math.hypot(d[0]-c[0],d[1]-c[1],d[2]-c[2]);},ok=TAG_SIGN.filter(([bg])=>dist(bg)>130);
+ return [TAG_CITY,TAG_AGE,ok.length?ok[Math.floor(rng(p.id*53+5)()*ok.length)]:TAG_SIGN[0]];}
 function drawCard(cv,p,t=99,lag=0){const D=(txt,d,dur)=>decode(txt,(t-d)/(dur||.45)),W=cv.clientWidth,C=7,u=W/C,P=picksOf(p),Rr=cardRows(p),H=u*Rr,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);// forming (first FORM s): the shape morphs through FORM_N other random shapes, then settles on its own (and gets its outline)
  const fk=clamp((t-lag)/FORM,0,1),forming=fk<1,S=cardShape(forming?p.id*1000+1+Math.floor(fk*FORM_N):p.id,C,Rr),G=S.g,col=p.band.col,ink=p.band.ink;
@@ -42,7 +42,7 @@ function drawCard(cv,p,t=99,lag=0){const D=(txt,d,dur)=>decode(txt,(t-d)/(dur||.
   while(tw()>maxW&&fs>9)fs*=.92;g.font=`400 ${fs}px ${FONT}`;const h=fs*1.7;let x=L,y=Y(Rr-4)+u*.25;
   const TG=tagsFor(p);tx.forEach((s,i)=>{const w=g.measureText(s).width+2*pd();g.beginPath();g.roundRect(x+.5,y+.5,w-1,h-1,h/2);g.fillStyle=TG[i][0];g.fill();g.strokeStyle=ink;g.lineWidth=1;g.stroke();
    g.fillStyle=TG[i][1];g.fillText(D(s,.8+i*.08,.5),x+pd(),y+(h-fs)/2+fs*.04);x+=w+gap();});g.fillStyle=ink;}
- g.font=`700 ${fsm*1.5}px Arial,${FONT}`;g.fillText(D(who(p),1.05,.35),L,Y(Rr-2)+u*.18);}
+ g.font=`700 ${fsm*1.25}px Arial,${FONT}`;g.fillText(D(who(p),1.05,.35),L,Y(Rr-2)+u*.24);}
 // pre-rendered tag + info per listener (drawn once, then just scaled each frame — text is the expensive part)
 const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createElement('canvas'),g=c.getContext('2d'),col=p.band.col,l1=songName(p.band,p.song,p.other),l2=p.band.mono,f1=13*LS,f2=10*LS,pad=5*LS;
  g.font=`500 ${f1}px Arial,${FONT}`;const w1=g.measureText(l1).width;g.font=`400 ${f2}px Arial,${FONT}`;const w2=g.measureText(l2).width;
