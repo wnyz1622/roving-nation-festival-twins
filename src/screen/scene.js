@@ -82,7 +82,7 @@ bands.forEach(b=>{b.item=addItem({band:b,platform:true,size:1,rad:.9,hw:.42,hh:.
 // connection lines (always drawn behind the cards). kind 1 = same band, 2 = same song, 3 = festival twins
 const MAXE=4000,eGeo=new THREE.BufferGeometry();eGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setDrawRange(0,0);
 const eLines=new THREE.LineSegments(eGeo,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false}));eLines.renderOrder=-1;scene.add(eLines);
-const EDGES=[];const DIM=new THREE.Color(0x262626),MID=new THREE.Color(0x8a8a8a),HOT=new THREE.Color(0xece6d8),TWIN=new THREE.Color(0xeca237);
+const EDGES=[];const DIM=new THREE.Color(0x262626),MID=new THREE.Color(0x8a8a8a),HOT=new THREE.Color(0xece6d8),TWIN=new THREE.Color(0xfaed00);
 
 // hub + spokes: every listener wired to the centre (the festival), network-map style.
 // faint all the time, bright in the overview view (opacity is animated in director.js)

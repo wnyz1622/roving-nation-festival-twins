@@ -19,9 +19,12 @@ canvas{display:block;position:fixed;inset:0}
 .tk-l{flex:none;font-size:10px;letter-spacing:.28em;line-height:1.7;color:var(--mute);text-transform:uppercase}.tk-l b{display:block;color:var(--ink);font-weight:400}
 .tk-v{flex:1;height:100%;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
 #track{flex:none;display:flex;align-items:center;white-space:nowrap;line-height:1;will-change:transform;font-size:18px;font-weight:400;letter-spacing:.04em;color:#fff}
-.an{display:inline-block;flex:none;padding-right:3.4em;position:relative;top:-.5px} /* same size + optical centring as the top marquee */
-.an .tag{font-style:normal;font-size:13px;font-weight:400;letter-spacing:.08em;color:#fff;border:1px solid #333;padding:.15em .7em;margin-right:1.1em;vertical-align:middle;position:relative;top:-2px;text-transform:uppercase}
-.an.m .tag{color:#000;background:var(--sr);border-color:var(--sr)}.an.m b{font-weight:400;color:var(--sr)}
+.an{display:inline-flex;align-items:center;flex:none;padding-right:3.4em} /* tag + sentence centred on each other */
+.an .tx{position:relative;top:-1px} /* optical centring, same as the top marquee */ /* same size + optical centring as the top marquee */
+.an .tag{font-style:normal;font-size:13px;font-weight:400;letter-spacing:.08em;color:#fff;border:1px solid #333;padding:.15em .7em;margin-right:1.1em;position:relative;top:-1px;text-transform:uppercase}
+/* match tag: 🎊 狂 賀 🎊, each character in a yellow circle, no box, same size as the text */
+.an.m .tag{font-size:inherit;letter-spacing:0;color:#fff;background:none;border:0;padding:0;top:0;display:inline-flex;align-items:center;gap:4px}
+.an.m .tag .c{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:50%;background:var(--sr);color:#000}.an.m b{font-weight:400;color:var(--sr)}
 .an.n .tag{color:var(--sr);border-color:var(--sr)}
 .an i{font-style:normal;color:#fff}
 #promo{position:fixed;left:0;right:0;top:0;height:var(--top);background:#1a3fc4;color:#fff;overflow:hidden;display:flex;align-items:center;z-index:2}
