@@ -96,7 +96,7 @@ Ops buttons (top right): diamond look, phone view, drift, up next, overview, dem
 - Runs with zero audience input (auto crowd) and fully offline except Google Fonts (see below).
 
 ## Before the show
-Status 12/11 (day 1). Still open: Firebase console steps, a 2-phone test, printing the QR, blocklist, show-machine test.
+Status 12/11 (day 1). Still open: Firebase console steps, a 2-phone test, show-machine test, songs for 荒鳴 / 船山哲. Decided not to do: printed QR (the screen shows it), blocklist, drink card from the design file, font system.
 - [x] **Backend**: `src/shared/bus.js` talks to Firebase (`?bus=local` for offline testing); rules in `database.rules.json`.
 - [x] Live link: https://wnyz1622.github.io/roving-nation-festival-twins/ (screen) and `/submit.html` (phone). Rebuilt automatically on every push to `main` (`.github/workflows/pages.yml`).
 - [x] Two picks (`two-picks`) merged to `main`.
@@ -106,12 +106,5 @@ Status 12/11 (day 1). Still open: Firebase console steps, a 2-phone test, printi
 - [ ] **Firebase console (Winnie, project `rnf-festivaltwin`):** publish the latest `database.rules.json` (Realtime Database → Rules; it has `band2`, `song2`, `other`, `other2`), check Authentication has Anonymous + Email/Password on, check the plan (free Spark = 100 phones connected at once). Optional: add the whnvr Google account as Editor so others can help.
 - [ ] Clear test data (`submissions`, `matches`, `joined`, `last`) in the console before doors open. Only run one screen at a time (each screen hands out #numbers).
 - [ ] Test phone → screen on the live site with 2 real phones and the same song: the match shows on the screen and on both phones.
-- [ ] Print `assets/qr/submit-print.png` for the venue.
-- [ ] Moderation (blocklist) for IG handles and typed-in "other" song names before they hit the big screen.
 - [ ] Test on the actual show machine + projector/LED resolution; tune `MAXP` and pixel ratio (`setPixelRatio(Math.min(1.5,…))`).
 - [ ] Songs for 荒鳴 Wild Cry and 船山哲 (day 3), if someone has their lists.
-- [ ] Recommended drink card: rebuilt from crops of the menu photo (`assets/drinks/`). If 酸室 send the original design file and fonts, swap in the original art (same names, transparent PNG) and confirm the genre → flavour split with them.
-- [ ] **Font system (consistency + branding):** pick one type system for the screen and phone that fits 酸室 / wv branding, then apply it everywhere. Today it's a mix set in ~30 places: Noto Sans TC (Google Fonts, 200–900), Arial, Arial Black (`--num`, prices and numbers) and the system monospace (live log). Plan:
-  1. Choose: one Chinese family + one Latin/number face (+ optional mono for the log), checking licences for screen/web use.
-  2. Put the font files in `lib/fonts/` (also makes the pages work offline) and replace the Google Fonts `<link>` in both pages.
-  3. Define them once as CSS variables in `src/shared/base.css` (e.g. `--f-zh`, `--f-num`, `--f-mono`) plus `FONT` in `scene.js` / `matchcard.js` for canvas text, and remove the hard-coded `Arial` / `Arial Black` everywhere.

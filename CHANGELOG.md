@@ -97,19 +97,16 @@ Typed-in songs are compared ignoring capitals, spaces and punctuation. Under-18s
 
 ## Before the show (owner needed)
 
-Done: two-picks merged, top-10 songs, `PROMO` intro, QR code generated and on the screen.
+Done: two-picks merged, top-10 songs, `PROMO` intro, QR code on the screen.
+Decided not to do: printed QR (the screen shows it), blocklist, drink card from the design file, font system.
 
 - [ ] **Publish `database.rules.json`** in the Firebase console (Realtime Database → Rules → Publish). Also check Authentication → Anonymous and Email/Password are on.
 - [ ] **Firebase plan:** the free plan allows **100 phones connected at once**. If more people will have the page open at the same time, upgrade to the pay-as-you-go plan; at this size it costs very little.
 - [ ] **Console access:** the whnvr Google account has no access to `rnf-festivaltwin`. Add it as Editor (Project settings → Users and permissions) or do the console steps yourself.
 - [ ] **End-to-end test:** sign in on the live screen, submit from 2 real phones with the same song, and check that the match shows on the screen and on both phones.
 - [ ] **Clear test data** (`submissions`, `matches`, `joined`, `last`) in the Firebase console before doors open.
-- [ ] **Print the QR code:** `assets/qr/submit-print.png` (→ `.../submit.html`, no `?day=`).
-- [ ] **Blocklist** for IG handles and typed-in song names, since both appear on the big screen.
 - [ ] **Show machine test:** projector/LED resolution, and tune `MAXP` and the pixel ratio if it stutters.
 - [ ] **Songs for 荒鳴 Wild Cry and 船山哲** (day 3, still "任何一首").
-- [ ] **Drink card from 酸室's design file** (optional): it's currently built from menu-photo crops. If they send the original file and fonts, swap in the art in `assets/drinks/` (same names, transparent PNG) and confirm the genre → flavour split.
-- [ ] **Font system:** one type system for screen and phone (plan in README → Before the show).
 
 ## Good to know
 
