@@ -132,7 +132,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSk
  if(m==='overview'){camT.set(Math.sin(T*.05)*RAD*.6,RAD*.12,RAD*3.1);lookT.copy(HUB);}
  const k=1-Math.exp(-dt*1.6);camT.x+=Math.sin(T*.37)*.3;camT.y+=Math.sin(T*.29)*.2;cam.position.lerp(camT,k);look.lerp(lookT,k);cam.lookAt(look);
  // overview pushes the fog back so the whole network is visible, and brightens the spokes
- {const ov=m==='overview';scene.fog.near=lerp(scene.fog.near,ov?RAD*2.6:RAD*.4,k);scene.fog.far=lerp(scene.fog.far,ov?RAD*5:RAD*2.4,k);sMat.opacity=lerp(sMat.opacity,ov?.2:.035,k);}
+ {const ov=m==='overview';scene.fog.near=lerp(scene.fog.near,ov?RAD*2.6:RAD*.4,k);scene.fog.far=lerp(scene.fog.far,ov?RAD*5:RAD*2.4,k);sMat.opacity=lerp(sMat.opacity,ov?.28:.14,k);}
  if(m==='drift'&&cur.item)hl=cur.item.band;if(m==='match')hl=st.a.band;
  // depth of field focus: the thing being looked at
  {const ft=m==='arrival'?st.p.item:m==='nextup'?st.band.item:m==='match'?st.a.item:cur.item;const fd=ft?cam.position.distanceTo(ft.mesh.position):cam.position.distanceTo(look);focusD=lerp(focusD,fd,k*2);}

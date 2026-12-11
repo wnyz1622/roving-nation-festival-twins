@@ -23,10 +23,12 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
  const fk=clamp((t-lag)/FORM,0,1),forming=fk<1,S=cardShape(forming?p.id*1000+1+Math.floor(fk*FORM_N):p.id,C,Rr),G=S.g,col=p.band.col,ink=p.band.ink;
  const X=c=>Math.round(c*u),Y=r=>Math.round(r*u),on=(r,c)=>r>=0&&c>=0&&r<Rr&&c<C&&G[r][c];
  g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++)if(G[r][c])g.rect(X(c),Y(r),X(c+1)-X(c),Y(r+1)-Y(r));g.fillStyle=col;g.fill();
- if(!forming){g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(!G[r][c])continue;
-  if(!on(r-1,c)){g.moveTo(X(c),Y(r)+.75);g.lineTo(X(c+1),Y(r)+.75);}if(!on(r+1,c)){g.moveTo(X(c),Y(r+1)-.75);g.lineTo(X(c+1),Y(r+1)-.75);}
-  if(!on(r,c-1)){g.moveTo(X(c)+.75,Y(r));g.lineTo(X(c)+.75,Y(r+1));}if(!on(r,c+1)){g.moveTo(X(c+1)-.75,Y(r));g.lineTo(X(c+1)-.75,Y(r+1));}}
-  g.strokeStyle=ink;g.lineWidth=1.5;g.stroke();}
+ // outline: 3px line on the true edge, clipped to the shape (1.5px inside), square caps so inner corners close sharp
+ if(!forming){g.save();g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++)if(G[r][c])g.rect(X(c),Y(r),X(c+1)-X(c),Y(r+1)-Y(r));g.clip();
+  g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(!G[r][c])continue;
+  if(!on(r-1,c)){g.moveTo(X(c),Y(r));g.lineTo(X(c+1),Y(r));}if(!on(r+1,c)){g.moveTo(X(c),Y(r+1));g.lineTo(X(c+1),Y(r+1));}
+  if(!on(r,c-1)){g.moveTo(X(c),Y(r));g.lineTo(X(c),Y(r+1));}if(!on(r,c+1)){g.moveTo(X(c+1),Y(r));g.lineTo(X(c+1),Y(r+1));}}
+  g.strokeStyle=ink;g.lineWidth=3;g.lineCap='square';g.stroke();g.restore();}
  // all text inside the solid block with a clear margin: x from 1.35u to W-1.35u (the block starts at 1u), rows 1..Rr-2
  const L=u*1.35,maxW=W-u*2.7,fsm=Math.max(11,u*.32),fit=(t,f,wt)=>{g.font=`${wt} ${f}px Arial,${FONT}`;let x=t;while(g.measureText(x).width>maxW&&x.length>1)x=x.slice(0,-1);return x===t?t:x.slice(0,-1)+'…';};
  g.fillStyle=ink;g.textBaseline='top';

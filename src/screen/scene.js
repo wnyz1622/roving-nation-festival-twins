@@ -77,7 +77,6 @@ function makeDiamond(p){const el=SIGNS[p.sign][2],h=.62+ageBucket(p.age)*.07;
  const gk=NSIDES[el]+'_'+h.toFixed(2);o.mat=glassMat(p.band.col);{const U=o.mat.uniforms;U.uH.value=h;U.uC1.value.set(SIGNCOL[p.sign]);U.uC2.value.set(AGECOL[ageBucket(p.age)]);U.uC3.value.copy(cityCol(p.city));}if(!isSolid(GU.uMode.value)){o.mat.transparent=true;o.mat.depthWrite=false;o.mat.side=THREE.DoubleSide;}o.dia=new THREE.Mesh(GEO[gk]||(GEO[gk]=bipyr(NSIDES[el],h)),o.mat);o.mesh.add(o.dia);return o;}
 bands.forEach(b=>{b.item=addItem({band:b,platform:true,size:1,rad:.9,hw:.42,hh:.9,base:b.center.clone()});});
 // background star dust
-{const n=2200,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=(Math.random()-.5)*220;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x444444,size:.22})));}
 
 // connection lines (always drawn behind the cards). kind 1 = same band, 2 = same song, 3 = festival twins
 const MAXE=4000,eGeo=new THREE.BufferGeometry();eGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(MAXE*6),3));eGeo.setDrawRange(0,0);
@@ -87,5 +86,5 @@ const EDGES=[];const DIM=new THREE.Color(0x262626),MID=new THREE.Color(0x8a8a8a)
 // hub + spokes: every listener wired to the centre (the festival), network-map style.
 // faint all the time, bright in the overview view (opacity is animated in director.js)
 const MAXS=1000,sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MAXS*6),3));sGeo.setDrawRange(0,0);
-const sMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.035,depthWrite:false});
+const sMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.14,depthWrite:false});
 const spokes=new THREE.LineSegments(sGeo,sMat);spokes.renderOrder=-2;spokes.frustumCulled=false;scene.add(spokes);
