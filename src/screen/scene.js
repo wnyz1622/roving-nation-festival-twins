@@ -62,8 +62,8 @@ const glassMat=(tint)=>new THREE.ShaderMaterial({transparent:false,depthWrite:tr
   float nv=clamp(dot(N,V),0.,1.),f=pow(1.-nv,2.2),fc=h(floor(N*8.)/8.);
   vec3 L=normalize(vec3(.35,.85,.4));float sp=pow(max(dot(reflect(-L,N),V),0.),70.),sp2=pow(max(dot(reflect(-normalize(vec3(-.6,.2,.7)),N),V),0.),30.)*.4;
   vec3 c;float a;
-  if(uMode>5.5){vec3 g=mix(vec3(.93,.9,.84),vT>.5?mix(uC2,uC1,smoothstep(.5,1.,vT)):mix(uC3,uC2,smoothstep(0.,.5,vT)),uGrad);float lam=.45+.55*max(dot(N,L),0.)+.06*fc;c=g*(.3+.7*lam)+sp*.5+f*.1;c=mix(c,uFog,(1.-uOp)*.9);a=1.;}
-  else if(uMode<1.5){vec3 base=uMode<.5?vec3(.93,.9,.84):uTint;float lam=.35+.65*max(dot(N,L),0.)+.08*fc;c=base*(.22+.78*lam)+sp*.6+f*.12;c=mix(c,uFog,(1.-uOp)*.9);a=1.;}
+  if(uMode>5.5){vec3 g=mix(vec3(1.),vT>.5?mix(uC2,uC1,smoothstep(.5,1.,vT)):mix(uC3,uC2,smoothstep(0.,.5,vT)),uGrad);float lam=.45+.55*max(dot(N,L),0.)+.06*fc;c=g*(.3+.7*lam)+sp*.5+f*.1;c=mix(c,uFog,(1.-uOp)*.9);a=1.;}
+  else if(uMode<1.5){vec3 base=uMode<.5?vec3(1.):uTint;float lam=.35+.65*max(dot(N,L),0.)+.08*fc;c=base*(.22+.78*lam)+sp*.6+f*.12;c=mix(c,uFog,(1.-uOp)*.9);a=1.;}
   else if(uMode<2.5){c=mix(vec3(.62,.72,.82)*(.12+.25*fc),vec3(.95,.98,1.),f)+sp+sp2;a=.10+.7*f+sp+.12*fc;}
   else if(uMode<3.5){float hu=f*1.6+dot(N,vec3(.4,.7,.2))*1.4+uTime*.06+fc*.3;vec3 rb=.5+.5*cos(6.2832*(hu+vec3(0.,.33,.67)));c=mix(rb*.25,mix(rb,vec3(1.),.25),f+.15*fc)+sp+sp2;a=.22+.68*f+sp;}
   else if(uMode<4.5){c=vec3(.9,.93,.96)*(.5+.4*fc)+f*.35+sp*.5;a=.5+.35*f;}
