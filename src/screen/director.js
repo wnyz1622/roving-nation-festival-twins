@@ -41,7 +41,8 @@ document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.age
 // The sky follows the real time in TAIWAN (UTC+8, see SKY_TIMES), whatever the show machine's clock zone is.
 // Every SKY_VISIT s it visits a dusk sky (sunset, or pre-dawn when it's already sunset) for SKY_HOLD s, then fades back.
 // each = colours sampled top→bottom at the SKY_AT stops (%). The fog follows each sky's 45% colour so far diamonds melt into it.
-const SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKY_VISIT=240,SKIES=[
+// SKY_DIM: how bright the skies are (1 = as designed, .5 = half). A black layer over the gradients does it; the fog is dimmed to match.
+const SKY_DIM=.4,SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKY_VISIT=240,SKIES=[
  ['#000724','#000a2b','#020f33','#091643','#102057','#192e6d','#293d87','#3a509b','#4f63a7','#5c70ac'],
  ['#151635','#181b3c','#212148','#2c2a53','#3c3763','#504872','#6e5d7b','#906e70','#b57e5a','#cf894a'],
  ['#181932','#1d1e3a','#242543','#2e2f4d','#3e3d5c','#535068','#71646f','#927764','#ba8a53','#d49546'],
@@ -55,11 +56,12 @@ const SKY_TIMES=[[4.5,1],[5.75,2],[6.75,3],[10,4],[16.25,5],[17.75,0]];
 const twHour=()=>{const t=new Date(Date.now()+8*36e5);return t.getUTCHours()+t.getUTCMinutes()/60;};
 const baseSky=()=>{const h=twHour();let k=0;for(const [f,i] of SKY_TIMES)if(h>=f)k=i;return k;};
 const wantSky=()=>{const b=baseSky();return (Date.now()/1000)%SKY_VISIT<SKY_HOLD?(b===5?1:5):b;};
-let skyI=wantSky(),skyAt=0,skyZ=1;const skyFog=new THREE.Color(SKIES[skyI][3]);skyL[skyI].classList.add('on');scene.fog.color.copy(skyFog);
+let skyI=wantSky(),skyAt=0,skyZ=1;const skyFog=new THREE.Color(SKIES[skyI][3]).multiplyScalar(SKY_DIM);skyL[skyI].classList.add('on');
+{const dim=document.createElement('div');dim.id='skyDim';dim.style.opacity=1-SKY_DIM;document.getElementById('sky').append(dim);}scene.fog.color.copy(skyFog);
 // the next sky fades in on top; the one below is switched off once it is covered
 // timed by the clock (not the capped frame dt) so a slow frame rate can't stretch the cycle
 function tickSky(dt,now){if(now-skyAt>1000){skyAt=now;const w=wantSky();if(w!==skyI){const prev=skyL[skyI];skyI=w;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
-  setTimeout(()=>{if(prev!==skyL[skyI])prev.classList.remove('on');},SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}}
+  setTimeout(()=>{if(prev!==skyL[skyI])prev.classList.remove('on');},SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]).multiplyScalar(SKY_DIM);}}
  scene.fog.color.lerp(skyBlack?BLACK:skyFog,Math.min(1,dt*3/SKY_FADE));}
 // sky: black = plain black background, no gradients / stars (ops button "sky", or the B key). Remembered on this machine.
 const BLACK=new THREE.Color(0);let skyBlack=false;
