@@ -38,7 +38,7 @@ let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!
 document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.social&&x.age>=18&&!x.real);if(!o)return;
  arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
 // background: one flat colour (also set as --bg in screen.css); fog uses it too so far diamonds melt into it
-const BG=0x29282B;scene.fog.color.setHex(BG);
+const BG=0x1c1f5a; // fog = the indigo of the sky gradient (screen.css #sky), so far diamonds fade into the skyscene.fog.color.setHex(BG);
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
 // operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
