@@ -54,25 +54,33 @@ let skyI=0,skyAt=performance.now(),skyZ=1;const skyFog=new THREE.Color(SKIES[0][
 function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[skyI];skyI=(skyI+1)%SKIES.length;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
   setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
  scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
-// stars: dither pixel stars over the sky on a low-res canvas (STAR_PX) scaled up without smoothing. Most are single pixels,
-// some are small crosses, a few are sparkles with long dithered arms and a faint halo. Each twinkles at its own pace; how many
-// of a shape's pixels light up is decided by a Bayer 8×8 threshold, so fading arms break into dots.
-const STAR_PX=2,STAR_N=170,BAY=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v=>(v+.5)/64);
+// stars: grainy, misty space over the sky on a low-res canvas (STAR_PX) scaled up without smoothing. A light field is built
+// from soft mist clouds, many small glows and a few big 4-point sparkles (some with a long thin streak); each frame every pixel
+// gets a soft haze in proportion to its light plus a speckle with that probability, so glows are made of random speckle that shimmers like film grain.
+const STAR_PX=2,STAR_N=110,SPARK_N=6,GRAIN=.005;
 const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
-let stars=[],starImg=null,starLast=-1e9;
+const SN=Float32Array.from({length:4096},()=>Math.random());
+function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
+ const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+let stars=[],mist=null,field=null,starImg=null,starLast=-1e9;
+// one star's light as a small kernel: core glow + (sparkles) rotated 4-point arms, and sometimes a long vertical streak
+function stamp(big){const R=big?45+Math.floor(Math.random()*45):2+Math.floor(Math.random()*4),S=2*R+1,k=new Float32Array(S*S),rot=big?Math.random()*.8-.4:0,
+  cs=Math.cos(rot),sn=Math.sin(rot),streak=big&&Math.random()<.45,core=big?4+Math.random()*4:.7+Math.random()*1;
+ for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const u=x*cs-y*sn,v=x*sn+y*cs,d2=x*x+y*y;let i=Math.exp(-d2/(core*core))*1.2+(big?.3*Math.exp(-Math.sqrt(d2)/(R*.22)):0);
+   if(big){const au=Math.abs(u),av=Math.abs(v);i+=Math.exp(-av/(1+au*.09))*Math.exp(-au/(R*.35))+Math.exp(-au/(1+av*.09))*Math.exp(-av/(R*.35));
+    if(streak&&Math.abs(x)<1)i+=.45*Math.exp(-Math.abs(y)/(R*.9));}
+   k[(y+R)*S+x+R]=Math.min(1.2,i)*(1-d2/((R+1)*(R+1))>0?1:0);}
+ return{R,S,k};}
 function sizeStars(){const W=Math.ceil(innerWidth/STAR_PX),H=Math.ceil(innerHeight/STAR_PX);starC.width=W;starC.height=H;starImg=starG.createImageData(W,H);
- stars=Array.from({length:STAR_N},()=>{const r=Math.random();return{x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H),k:r<.72?0:r<.93?1:2,
-  L:4+Math.floor(Math.random()*6),ph:Math.random()*6.28,sp:.6+Math.random()*1.8,b:.55+Math.random()*.45};});starLast=-1e9;}
+ mist=new Float32Array(W*H);field=new Float32Array(W*H);const blobs=Array.from({length:4},()=>({x:Math.random()*W,y:H*(.1+Math.random()*.75),rx:W*(.15+Math.random()*.2),ry:H*(.08+Math.random()*.12)}));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=0;for(const c of blobs){const dx=(x-c.x)/c.rx,dy=(y-c.y)/c.ry;m+=Math.exp(-(dx*dx+dy*dy)*1.6);}
+   const n=snoise(x*.012,y*.02)*.6+snoise(x*.035,y*.05)*.4;mist[y*W+x]=GRAIN+Math.max(0,m*(n*1.6-.45))*.22;}
+ stars=Array.from({length:STAR_N+SPARK_N},(_,i)=>({x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H),ph:Math.random()*6.28,sp:.4+Math.random()*1.4,b:.5+Math.random()*.5,...stamp(i<SPARK_N)}));starLast=-1e9;}
 sizeStars();addEventListener('resize',sizeStars);
-const STAR_HI=0xf2ffffff,STAR_LO=0x80ffffff; // packed ABGR: white at 95% / 50%
-function tickStars(now){if(now-starLast<100)return;starLast=now;const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000;px.fill(0);
- const put=(x,y,i,c)=>{if(x<0||y<0||x>=W||y>=H||i<=BAY[(y&7)*8+(x&7)])return;px[y*W+x]=c;};
- for(const s of stars){const tw=s.b*(.6+.4*Math.sin(t*s.sp+s.ph)),{x,y}=s;
-  if(s.k===0){put(x,y,tw*1.3,STAR_HI);continue;}
-  put(x,y,1,STAR_HI);const L=s.k===1?2:s.L;
-  for(let r=1;r<=L;r++){const i=tw*(1-(r-1)/L)*1.2;put(x+r,y,i,STAR_HI);put(x-r,y,i,STAR_HI);put(x,y+r,i,STAR_HI);put(x,y-r,i,STAR_HI);}
-  if(s.k===2){for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]])put(x+dx,y+dy,tw*.8,STAR_LO);
-   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dy);if(d>1.5&&d<=3.2&&dx&&dy)put(x+dx,y+dy,tw*.45*(1-d/3.6),STAR_LO);}}}
+function tickStars(now){if(now-starLast<110)return;starLast=now;const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000;field.set(mist);
+ for(const s of stars){const tw=s.b*(.65+.35*Math.sin(t*s.sp+s.ph)),{R,S,k}=s;
+  for(let j=0;j<S;j++){const y=s.y+j-R;if(y<0||y>=H)continue;const o=y*W,ko=j*S;for(let i=0;i<S;i++){const x=s.x+i-R;if(x>=0&&x<W)field[o+x]+=k[ko+i]*tw;}}}
+ for(let i=0;i<px.length;i++){const f=field[i];const a=Math.min(255,f*90+(Math.random()<f*.85?120+f*90:0))|0;px[i]=a?(a<<24|0xffe6df)>>>0:0;} // ABGR #dfe6ff: soft haze (f*90) + random speckle
  starG.putImageData(starImg,0,0);}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
