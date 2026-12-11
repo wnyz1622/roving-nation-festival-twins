@@ -81,7 +81,7 @@ const findNum=q=>{const n=parseInt(String(q).replace(/\D/g,''),10);return n>0?n:
 function findList(){const n=findNum(findQ),rows=n?matchLog.filter(m=>m.a.id===n||m.b.id===n):matchLog;
  if(n&&!rows.length)return `<div class="pwait"><b>${who({id:n})}</b> 還沒有配對<br><span>大螢幕出現配對後，這裡會馬上更新</span></div>`;
  return rows.length?rows.slice().reverse().map(m=>matchRow(m,n)).join(''):`<div class="pwait"><span>今晚還沒有配對</span></div>`;}
-const findBox=()=>`<div class="find"><span>#</span><input id="fFind" type="text" inputmode="numeric" maxlength="5" placeholder="輸入編號，例如 0001" value="${esc(findQ)}" autocomplete="off"></div><div id="fList">${findList()}</div>`;
+const findBox=()=>`<div class="find"><span>#</span><input id="fFind" type="text" inputmode="numeric" maxlength="4" placeholder="輸入編號，例如 0001" value="${esc(findQ)}" autocomplete="off"></div><div id="fList">${findList()}</div>`;
 function refreshFind(){const l=document.getElementById('fList');if(l)l.innerHTML=findList();}
 function wireFind(){const i=document.getElementById('fFind');if(i)i.oninput=()=>{findQ=i.value;refreshFind();};}
 function showLookup(){view='look';ph.innerHTML=`<div class="qhead">查詢編號</div>`+findBox()
