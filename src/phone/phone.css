@@ -55,7 +55,7 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 .pd-m{display:block;width:100%;height:auto;border-top:3px solid var(--k)}
 .pd-art{background:#fff;padding:10px;border-top:3px solid var(--k)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
 /* find-a-number box + the link to it under the form */
-.find{display:flex;align-items:stretch;border:2px solid var(--w);margin:0 0 10px;background:var(--w)}
+.find{display:flex;align-items:stretch;border:2px solid var(--k);margin:0 0 10px;background:var(--w)}
 .find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num);border-right:2px solid var(--k)}
 .find input[type=text]{font:900 20px var(--num);letter-spacing:.06em}
 .find input::placeholder{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
