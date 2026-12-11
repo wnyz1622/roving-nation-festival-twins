@@ -16,7 +16,8 @@ function tickTicker(dt){tx-=dt*MARQ;const f=track.firstElementChild;if(f&&tx+f.o
 {const items=[`<img class="pm-sr" src="${BAR.logo}" alt="${esc(BAR.name)}">`,PROMO.intro&&esc(PROMO.intro),
   // the menu itself: rows cut from the SOURROOM menu photo (assets/marquee/), laid end to end at full bar height
   // (the two price rows are half as tall on the menu, so they stack: same scale as the flavour rows)
-  `<span class="pm-menu"><img src="assets/marquee/classic.jpg" alt=""><img src="assets/marquee/juniper.jpg" alt=""><span class="pm-st"><img src="assets/marquee/price.jpg" alt=""><img src="assets/marquee/foam.jpg" alt=""></span></span>`,
+  // one block per flavour: flavour row + cold/hot price + foam
+  ...['classic','juniper'].map(k=>`<span class="pm-menu"><img src="assets/marquee/${k}.jpg" alt=""><span class="pm-st"><img src="assets/marquee/price.jpg" alt=""><img src="assets/marquee/foam.jpg" alt=""></span></span>`),
   `${esc(PROMO.credits)} <img class="pm-logo" src="${PROMO.logo}" alt="whnvr"> ${esc(PROMO.handle)}`].filter(Boolean);
  const one=items.map(h=>`<span class="pm">${h}</span>`).join('<span class="pm-sep">✦</span>')+'<span class="pm-sep">✦</span>';
  const pt=document.getElementById('promoTrack');pt.innerHTML=one+one;
