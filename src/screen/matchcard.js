@@ -23,10 +23,12 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
  const fk=clamp((t-lag)/FORM,0,1),forming=fk<1,S=cardShape(forming?p.id*1000+1+Math.floor(fk*FORM_N):p.id,C,Rr),G=S.g,col=p.band.col,ink=p.band.ink;
  const X=c=>Math.round(c*u),Y=r=>Math.round(r*u),on=(r,c)=>r>=0&&c>=0&&r<Rr&&c<C&&G[r][c];
  g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++)if(G[r][c])g.rect(X(c),Y(r),X(c+1)-X(c),Y(r+1)-Y(r));g.fillStyle=col;g.fill();
- if(!forming){g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(!G[r][c])continue;
-  if(!on(r-1,c)){g.moveTo(X(c),Y(r)+.75);g.lineTo(X(c+1),Y(r)+.75);}if(!on(r+1,c)){g.moveTo(X(c),Y(r+1)-.75);g.lineTo(X(c+1),Y(r+1)-.75);}
-  if(!on(r,c-1)){g.moveTo(X(c)+.75,Y(r));g.lineTo(X(c)+.75,Y(r+1));}if(!on(r,c+1)){g.moveTo(X(c+1)-.75,Y(r));g.lineTo(X(c+1)-.75,Y(r+1));}}
-  g.strokeStyle=ink;g.lineWidth=1.5;g.stroke();}
+ // outline: 3px line on the true edge, clipped to the shape (1.5px inside), square caps so inner corners close sharp
+ if(!forming){g.save();g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++)if(G[r][c])g.rect(X(c),Y(r),X(c+1)-X(c),Y(r+1)-Y(r));g.clip();
+  g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(!G[r][c])continue;
+  if(!on(r-1,c)){g.moveTo(X(c),Y(r));g.lineTo(X(c+1),Y(r));}if(!on(r+1,c)){g.moveTo(X(c),Y(r+1));g.lineTo(X(c+1),Y(r+1));}
+  if(!on(r,c-1)){g.moveTo(X(c),Y(r));g.lineTo(X(c),Y(r+1));}if(!on(r,c+1)){g.moveTo(X(c+1),Y(r));g.lineTo(X(c+1),Y(r+1));}}
+  g.strokeStyle=ink;g.lineWidth=3;g.lineCap='square';g.stroke();g.restore();}
  // all text inside the solid block with a clear margin: x from 1.35u to W-1.35u (the block starts at 1u), rows 1..Rr-2
  const L=u*1.35,maxW=W-u*2.7,fsm=Math.max(11,u*.32),fit=(t,f,wt)=>{g.font=`${wt} ${f}px Arial,${FONT}`;let x=t;while(g.measureText(x).width>maxW&&x.length>1)x=x.slice(0,-1);return x===t?t:x.slice(0,-1)+'…';};
  g.fillStyle=ink;g.textBaseline='top';
@@ -62,7 +64,7 @@ function publicMatch(a,b,s){const both=bothReveal(a,b),L=p=>({id:p.id,sid:p.sid,
 
 let mTimers=[];
 function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
- BUS.publishMatch(publicMatch(a,b,s));
+ if(a.real&&b.real)BUS.publishMatch(publicMatch(a,b,s)); /* only real matches go to phones / the database; demo matches stay on the screen */
  const sg=signTag(a,b);boxFace(document.getElementById('mA'),a,0,sg);boxFace(document.getElementById('mB'),b,FORM_LAG,sg);
  const sp=sharedPicks(a,b),likes=sp.length?sp.map(x=>x.band.mono+' - '+x.name):sharedBands(a,b).map(x=>x.mono);
  scramble(document.getElementById('mWhy'),'你們都喜歡 '+likes.join('、'),900,1300);const pe=document.getElementById('mPct');pe.innerHTML='<small>速配程度</small>0%';
@@ -73,5 +75,5 @@ function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
  // 恭喜 #1234 和 #1111 配對成功～你們都喜歡上山的如夢石！速配程度 78% ♡♡♡  (♡ = 78→3, 88→4, 98→5, max 5)
  const liked=sharedPicks(a,b).map(x=>esc(x.band.mono)+'的'+esc(x.name)).join('、')||sharedBands(a,b).map(x=>esc(x.mono)).join('、');
  const hearts='♡'.repeat(clamp(Math.round((s-48)/10),1,5));
- const an=tagged('🎊<span class="c">狂</span><span class="c">賀</span>🎊',`恭喜 <b>${nm(a)}</b> 和 <b>${nm(b)}</b> 配對成功～你們都喜歡${liked}！速配程度 <b>${s}% ${hearts}</b>`,'m');annQ.unshift(an);bumpTicker();recentM.unshift(an);recentM.length=Math.min(recentM.length,RECENT_MAX);}
+ const an=tagged('🎊<span class="c">狂</span><span class="c">賀</span>🎊',`恭喜 <b>${nm(a)}</b> 和 <b>${nm(b)}</b> 配對成功～你們都喜歡${liked}！速配程度 <b>${s}% ${hearts}</b>`,'m');an.real=!!(a.real&&b.real);annQ.unshift(an);bumpTicker();recentM.unshift(an);recentM.length=Math.min(recentM.length,RECENT_MAX);}
 function hideMatch(){mTimers.forEach(clearTimeout);mEl.classList.remove('on');}

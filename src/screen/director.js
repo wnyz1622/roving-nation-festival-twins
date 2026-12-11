@@ -2,7 +2,7 @@
 
 // state machine: drift (slow orbit) → nextup (fly to the band on stage) → drift → nextup → drift → overview (whole network) → …
 //                any new listener interrupts: arrival (fly in) → match (if ≥ MATCH_MIN) or back to drift
-const DUR={drift:12,arrival:4.5,match:10,nextup:9,overview:16};let breaks=0;
+const DUR={drift:16,arrival:4.5,match:10,nextup:9,overview:16};let breaks=0;
 let st={mode:'drift',t:0,dur:DUR.drift},queue=[];
 function setMode(mode,o={}){if(st.mode==='match')hideMatch();st={mode,t:0,dur:DUR[mode],...o};
  if(mode==='nextup'){boardI=(boardI+1)%NB;st.band=bands[boardI];}
@@ -12,7 +12,7 @@ function setMode(mode,o={}){if(st.mode==='match')hideMatch();st={mode,t:0,dur:DU
 function advance(){if(queue.length){const p=queue.shift();return setMode('arrival',{p});}
  if(st.mode==='drift')return setMode(++breaks%3===0?'overview':'nextup');setMode('drift');}
 // the single entry point for a new listener (phone, auto crowd, demo button)
-function arrive(d){const p=addProfile(d);logLine(p);queue.push(p);if(st.mode==='drift'&&st.t>1.5)advance();return p;}
+function arrive(d){const p=addProfile(d);logLine(p);queue.push(p);if(st.mode==='drift'&&queue.length>3&&st.t>6)advance();return p;}// drift (clusters) always runs its full time, longer than arrival+match; only a backlog (>3 waiting) cuts it to 6 s
 
 // phones → screen: check the submission again, place it, tell that phone its #number.
 // restoring = it was already in the database when the screen (re)started: add it quietly with its old number.
@@ -34,12 +34,23 @@ let toastT;function toast(m){const t=document.getElementById('toast');t.textCont
 document.querySelector('#phone iframe').src='submit.html'+(BUS.mode==='local'?'?bus=local':''); /* phone panel uses the same mode as the screen */
 document.getElementById('phoneBtn').onclick=e=>{document.getElementById('phone').classList.toggle('hidden');e.target.classList.toggle('on');};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{queue=[];setMode(b.dataset.m);});
-let crowdOn=true,crowdT=0;document.getElementById('crowd').onclick=e=>{crowdOn=!crowdOn;e.target.textContent='auto crowd: '+(crowdOn?'on':'off');e.target.classList.toggle('on',crowdOn);};
-document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.social&&x.age>=18&&!x.real);if(!o)return;
- arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:'@demo_listener_you',reveal:true});};
-// sky: gradients after the macOS "Solar Gradients" wallpapers, cross-fading in a day cycle (night → pre-dawn → dawn → morning → day → sunset).
+let crowdOn=true,crowdT=0;function setCrowd(on){crowdOn=on;const b=document.getElementById('crowd');b.textContent='auto crowd: '+(on?'on':'off');b.classList.toggle('on',on);}
+document.getElementById('crowd').onclick=()=>setCrowd(!crowdOn);
+// clear fake: removes every demo / auto-crowd listener (and their matches in the marquee + log lines) and turns auto crowd off.
+// Real phone listeners stay. Turn auto crowd back on to bring fakes back gradually.
+document.getElementById('clearFake').onclick=()=>{setCrowd(false);
+ if((st.p&&!st.p.real)||(st.a&&!(st.a.real&&st.b.real)))setMode('drift');queue=queue.filter(p=>p.real);if(cur.item&&!cur.item.profile.real)cur.item=null;
+ profiles.filter(p=>!p.real).forEach(removeProfile);
+ for(let i=recentM.length-1;i>=0;i--)if(!recentM[i].real)recentM.splice(i,1);annQ=annQ.filter(a=>a.real!==false);bumpTicker();
+ document.querySelectorAll('#log .ln:not(.real)').forEach(l=>l.remove());toast('fake listeners cleared · '+profiles.length+' real');};
+document.getElementById('demoMatch').onclick=()=>{const o=profiles.find(x=>x.age>=18&&!x.real);if(!o)return;
+ arrive({band:o.band,song:o.song,other:o.other,band2:o.band2,song2:o.song2,other2:o.other2,city:o.city,age:o.age,sign:o.sign,social:null,reveal:false});};
+// sky: gradients after the macOS "Solar Gradients" wallpapers: 0 night, 1 pre-dawn, 2 dawn, 3 morning, 4 day, 5 sunset.
+// The sky follows the real time in TAIWAN (UTC+8, see SKY_TIMES), whatever the show machine's clock zone is.
+// Every SKY_VISIT s it visits a dusk sky (sunset, or pre-dawn when it's already sunset) for SKY_HOLD s, then fades back.
 // each = colours sampled top→bottom at the SKY_AT stops (%). The fog follows each sky's 45% colour so far diamonds melt into it.
-const SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKIES=[
+// SKY_DIM: how bright the skies are (1 = as designed, .5 = half). A black layer over the gradients does it; the fog is dimmed to match.
+const SKY_DIM=.4,SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKY_VISIT=240,SKIES=[
  ['#000724','#000a2b','#020f33','#091643','#102057','#192e6d','#293d87','#3a509b','#4f63a7','#5c70ac'],
  ['#151635','#181b3c','#212148','#2c2a53','#3c3763','#504872','#6e5d7b','#906e70','#b57e5a','#cf894a'],
  ['#181932','#1d1e3a','#242543','#2e2f4d','#3e3d5c','#535068','#71646f','#927764','#ba8a53','#d49546'],
@@ -48,18 +59,30 @@ const SKY_AT=[0,15,30,45,60,72,82,90,96,100],SKY_HOLD=40,SKY_FADE=10,SKIES=[
  ['#292e6d','#303477','#393d82','#484a90','#605c9f','#8072a5','#a98b9c','#d69c7b','#ffac58','#ffaf42']];
 const skyL=SKIES.map(c=>{const d=document.createElement('div');d.className='sk';d.style.transitionDuration=SKY_FADE+'s';
  d.style.background='linear-gradient(180deg,'+c.map((h,i)=>h+' '+SKY_AT[i]+'%').join(',')+')';document.getElementById('sky').append(d);return d;});
-let skyI=0,skyAt=performance.now(),skyZ=1;const skyFog=new THREE.Color(SKIES[0][3]);skyL[0].classList.add('on');scene.fog.color.copy(skyFog);
+// [from Taiwan hour, sky]; before 04:30 = night. December sunrise ≈ 06:30, sunset ≈ 17:10
+const SKY_TIMES=[[4.5,1],[5.75,2],[6.75,3],[10,4],[16.25,5],[17.75,0]];
+const twHour=()=>{const t=new Date(Date.now()+8*36e5);return t.getUTCHours()+t.getUTCMinutes()/60;};
+const baseSky=()=>{const h=twHour();let k=0;for(const [f,i] of SKY_TIMES)if(h>=f)k=i;return k;};
+const wantSky=()=>{const b=baseSky();return (Date.now()/1000)%SKY_VISIT<SKY_HOLD?(b===5?1:5):b;};
+let skyI=wantSky(),skyAt=0,skyZ=1;const skyFog=new THREE.Color(SKIES[skyI][3]).multiplyScalar(SKY_DIM);skyL[skyI].classList.add('on');
+{const dim=document.createElement('div');dim.id='skyDim';dim.style.opacity=1-SKY_DIM;document.getElementById('sky').append(dim);}scene.fog.color.copy(skyFog);
 // the next sky fades in on top; the one below is switched off once it is covered
 // timed by the clock (not the capped frame dt) so a slow frame rate can't stretch the cycle
-function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[skyI];skyI=(skyI+1)%SKIES.length;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
-  setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
- scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
+function tickSky(dt,now){if(now-skyAt>1000){skyAt=now;const w=wantSky();if(w!==skyI){const prev=skyL[skyI];skyI=w;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
+  setTimeout(()=>{if(prev!==skyL[skyI])prev.classList.remove('on');},SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]).multiplyScalar(SKY_DIM);}}
+ scene.fog.color.lerp(skyBlack?BLACK:skyFog,Math.min(1,dt*3/SKY_FADE));}
+// sky: black = plain black background, no gradients / stars (ops button "sky", or the B key). Remembered on this machine.
+const BLACK=new THREE.Color(0);let skyBlack=false;
+function setBlack(on){skyBlack=on;document.body.classList.toggle('black',on);document.getElementById('skyBtn').textContent='sky: '+(on?'black':'time');try{localStorage.setItem('rnf-sky-black',on?'1':'');}catch(e){}}
+try{setBlack(localStorage.getItem('rnf-sky-black')==='1');}catch(e){}
+document.getElementById('skyBtn').onclick=()=>setBlack(!skyBlack);
 // stars: grainy, misty space over the sky on a canvas at CSS-pixel resolution. Mist is a soft field on a MIST_PX grid; each star
 // is a small soft glow whose grain is 1–2px (random per star) and drifts very slowly. Every cell gets a soft haze in proportion
 // to its light plus a speckle where the light beats the cell's own fixed random threshold (grain moves with its star, no flicker).
 // Stars and patches of mist breathe slowly, each on its own phase, so light swells here while it fades there.
 const MIST_PX=2,STAR_N=30,GRAIN=.0015,BREATH=9,STAR_DRIFT=[1,3.5]; // BREATH: seconds per breath (varies per star); STAR_DRIFT: px/s range
-const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
+const STARS=false; /* stars + mist over the sky: off (too distracting); true brings them back */
+const starC=document.createElement('canvas');starC.id='stars';if(!STARS)starC.style.display='none';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
 const SN=Float32Array.from({length:4096},()=>Math.random());
 function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
  const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
@@ -77,7 +100,7 @@ function sizeStars(){const W=innerWidth,H=innerHeight;starC.width=W;starC.height
    const n=snoise(x*.012,y*.02)*.6+snoise(x*.035,y*.05)*.4;mist[y*MW+x]=Math.max(0,m*(n*1.6-.45))*.09;mph[y*MW+x]=snoise(x*.006+20,y*.009+20)*12.6;}
  stars=Array.from({length:STAR_N},()=>makeStar(W,H));starLast=-1e9;}
 sizeStars();addEventListener('resize',sizeStars);
-function tickStars(now){if(now-starLast<120)return;const dt=Math.min(1,(now-starLast)/1000);starLast=now;
+function tickStars(now){if(!STARS||now-starLast<120)return;const dt=Math.min(1,(now-starLast)/1000);starLast=now;
  const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000,mw=6.28/(BREATH*1.6),P=MIST_PX;
  for(let my=0;my<MH;my++)for(let mx=0;mx<MW;mx++){const i=my*MW+mx,m=mist[i],a=hazeA(GRAIN+(m&&m*(.55+.45*Math.sin(t*mw+mph[i]))),thr[i]),c=a?(a<<24|STAR_RGB)>>>0:0;
   for(let y=my*P;y<Math.min(H,my*P+P);y++){const o=y*W;for(let x=mx*P;x<Math.min(W,mx*P+P);x++)px[o+x]=c;}}
@@ -88,9 +111,9 @@ function tickStars(now){if(now-starLast<120)return;const dt=Math.min(1,(now-star
  starG.putImageData(starImg,0,0);}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
-// operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
+// operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1. B toggles the black sky.
 if(new URLSearchParams(location.search).get('ops')==='1')document.body.classList.add('ops');
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();else if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('ops');});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')advance();else if((e.key==='b'||e.key==='B')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))setBlack(!skyBlack);else if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('ops');});
 
 // render loop: timers → camera → diamonds → lines → detection boxes → browsing cursor
 const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEventListener('resize',()=>{BH=BOARD.offsetHeight;});
@@ -99,7 +122,7 @@ let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);tickStars(now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
  if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
- if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
+ if(crowdOn&&(crowdT+=dt)>20){crowdT=0;if(queue.length<2)arrive(randomProfile());}
  const m=st.mode,t=st.t;
  // camera
  let hl=null;
@@ -109,7 +132,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSk
  if(m==='overview'){camT.set(Math.sin(T*.05)*RAD*.6,RAD*.12,RAD*3.1);lookT.copy(HUB);}
  const k=1-Math.exp(-dt*1.6);camT.x+=Math.sin(T*.37)*.3;camT.y+=Math.sin(T*.29)*.2;cam.position.lerp(camT,k);look.lerp(lookT,k);cam.lookAt(look);
  // overview pushes the fog back so the whole network is visible, and brightens the spokes
- {const ov=m==='overview';scene.fog.near=lerp(scene.fog.near,ov?RAD*2.6:RAD*.4,k);scene.fog.far=lerp(scene.fog.far,ov?RAD*5:RAD*2.4,k);sMat.opacity=lerp(sMat.opacity,ov?.2:.035,k);}
+ {const ov=m==='overview';scene.fog.near=lerp(scene.fog.near,ov?RAD*2.6:RAD*.4,k);scene.fog.far=lerp(scene.fog.far,ov?RAD*5:RAD*2.4,k);sMat.opacity=lerp(sMat.opacity,ov?.28:.14,k);}
  if(m==='drift'&&cur.item)hl=cur.item.band;if(m==='match')hl=st.a.band;
  // depth of field focus: the thing being looked at
  {const ft=m==='arrival'?st.p.item:m==='nextup'?st.band.item:m==='match'?st.a.item:cur.item;const fd=ft?cam.position.distanceTo(ft.mesh.position):cam.position.distanceTo(look);focusD=lerp(focusD,fd,k*2);}
