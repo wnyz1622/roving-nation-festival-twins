@@ -148,6 +148,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSk
  const Pq=want&&prj(want);cur.a=lerp(cur.a,Pq?1:0,k*3);
  if(Pq){if(cur.a<.05){cur.x=Pq.x;cur.y=Pq.y;cur.r=Pq.r;cur.rx=Pq.rx;}const kk=1-Math.exp(-dt*4);cur.x=lerp(cur.x,Pq.x,kk);cur.y=lerp(cur.y,Pq.y,kk);cur.r=lerp(cur.r,Pq.r,kk);cur.rx=lerp(cur.rx||0,Pq.rx,kk);}
  tip.style.opacity=0;
- {const tr=document.getElementById('trace'),txt=m==='overview'?`overview · ${profiles.length} listeners · ${NB} bands`:hl?`${hl.mono} · ${hl.profiles.length} listeners`:'';if(tr.textContent!==txt)tr.textContent=txt;}
+ {const tr=document.getElementById('trace'),txt=m==='overview'?`overview · ${profiles.length} listeners · ${NB} bands`:hl?`有${hl.profiles.length}位聽眾在聽${hl.mono}`:'';if(tr.textContent!==txt)tr.textContent=txt;}
  R.render(scene,cam);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
