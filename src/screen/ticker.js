@@ -13,7 +13,7 @@ function bumpTicker(){const W=track.parentElement.clientWidth;[...track.children
 function tickTicker(dt){tx-=dt*MARQ;const f=track.firstElementChild;if(f&&tx+f.offsetWidth<0){tx+=f.offsetWidth;f.remove();}track.style.transform=`translateX(${tx}px)`;fillTicker();}
 // top marquee: SOURROOM menu (both drinks, cold/hot price, foam), intro, credits. Text lives in PROMO (config.js).
 // content is written twice and slid left by half its width, so it loops with no gap.
-{const items=[`<img class="pm-sr" src="${BAR.logo}" alt="${esc(BAR.name)}">`,PROMO.intro&&esc(PROMO.intro),
+{const items=[`<img class="pm-sr" src="${BAR.logo}" alt="${esc(BAR.name)}">${esc(PROMO.intro||'')}`, // logo + intro read as one sentence: 酸室是一間…
   // the menu itself: rows cut from the SOURROOM menu photo (assets/marquee/), laid end to end at full bar height
   // (the two price rows are half as tall on the menu, so they stack: same scale as the flavour rows)
   // one block per flavour: flavour row + cold/hot price + foam
