@@ -57,7 +57,7 @@ function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[s
 // stars: grainy, misty space over the sky on a low-res canvas (STAR_PX) scaled up without smoothing. A light field is built
 // from soft mist clouds, many small glows and a few big 4-point sparkles (some with a long thin streak); every pixel gets a soft
 // haze in proportion to its light plus a speckle with that probability, so glows are made of random grain. Drawn once (static, no flicker).
-const STAR_PX=2,STAR_N=60,SPARK_N=4,GRAIN=.002;
+const STAR_PX=2,STAR_N=60,SPARK_N=0,GRAIN=.002; // SPARK_N: big 4-point sparkles (off)
 const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
 const SN=Float32Array.from({length:4096},()=>Math.random());
 function snoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>SN[((a&63)<<6)|(b&63)];
