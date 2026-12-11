@@ -28,16 +28,16 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
   if(!on(r,c-1)){g.moveTo(X(c)+.75,Y(r));g.lineTo(X(c)+.75,Y(r+1));}if(!on(r,c+1)){g.moveTo(X(c+1)-.75,Y(r));g.lineTo(X(c+1)-.75,Y(r+1));}}
   g.strokeStyle=ink;g.lineWidth=1.5;g.stroke();}
  // all text inside the solid block with a clear margin: x from 1.35u to W-1.35u (the block starts at 1u), rows 1..Rr-2
- const L=u*1.35,maxW=W-u*2.7,fsm=Math.max(11,u*.32),fit=(t,f,wt)=>{g.font=`${wt} ${f}px Arial,${FONT}`;let x=t;while(g.measureText(x).width>maxW&&x.length>1)x=x.slice(0,-1);return x===t?t:x.slice(0,-1)+'…';};
+ const L=u*1.35,maxW=W-u*2.7,fsm=Math.max(11,u*.32),fb=Math.max(14,u*.42),fit=(t,f,wt)=>{g.font=`${wt} ${f}px Arial,${FONT}`;let x=t;while(g.measureText(x).width>maxW&&x.length>1)x=x.slice(0,-1);return x===t?t:x.slice(0,-1)+'…';};
  g.fillStyle=ink;g.textBaseline='top';
- P.forEach((k,i)=>{const r0=1+i*3;g.font=`400 ${fsm}px Arial,${FONT}`;g.fillText(D(fit(k.band.mono,fsm,400),.25+i*.2),L,Y(r0)+u*.4);
-  // song: up to 2 lines, starts at .62u and shrinks until it fits
-  const song=k.name;let fs=u*.62,lines;
-  const wrap=()=>{g.font=`500 ${fs}px Arial,${FONT}`;if(g.measureText(song).width<=maxW)return [song];
+ P.forEach((k,i)=>{const r0=1+i*3;g.font=`500 ${fb}px Arial,${FONT}`;g.fillText(D(fit(k.band.mono,fb,500),.25+i*.2),L,Y(r0)+u*.3); /* band: .42u, medium */
+  // song: bold, up to 2 lines, starts at .8u and shrinks (to .45u at least) until it fits
+  const song=k.name;let fs=u*.8,lines;
+  const wrap=()=>{g.font=`700 ${fs}px Arial,${FONT}`;if(g.measureText(song).width<=maxW)return [song];
    const parts=/\s/.test(song)?song.split(/(\s+)/):[...song];let a='',out=[];for(const t of parts){if(g.measureText(a+t).width>maxW&&a){out.push(a.trim());a=t.trimStart();}else a+=t;}out.push(a.trim());return out;};
-  for(;;){lines=wrap();if((lines.length<=2&&lines.every(l=>g.measureText(l).width<=maxW))||fs<u*.36)break;fs*=.92;}
-  if(lines.length>2){lines=lines.slice(0,2);lines[1]=fit(lines[1]+'…',fs,500);}
-  g.font=`500 ${fs}px Arial,${FONT}`;lines.forEach((l,j)=>g.fillText(D(l,.4+i*.2+j*.15,.6),L,Y(r0+1)+u*.25+j*fs*1.15));});
+  for(;;){lines=wrap();if((lines.length<=2&&lines.every(l=>g.measureText(l).width<=maxW))||fs<u*.45)break;fs*=.92;}
+  if(lines.length>2){lines=lines.slice(0,2);lines[1]=fit(lines[1]+'…',fs,700);}
+  g.font=`700 ${fs}px Arial,${FONT}`;lines.forEach((l,j)=>g.fillText(D(l,.4+i*.2+j*.15,.6),L,Y(r0+1)+u*.25+j*fs*1.15));});
  // city / age / sign as tags, each on its own colour (TAGS: [background, text]) with a thin outline in the card's ink
  {let fs=fsm*1.05;const tx=[cityOf(p.city),p.age+'歲',signOf(p.sign)],gap=()=>fs*.45,pd=()=>fs*.6,tw=()=>{g.font=`400 ${fs}px ${FONT}`;return tx.reduce((s,x)=>s+g.measureText(x).width+2*pd(),0)+2*gap();};
   while(tw()>maxW&&fs>9)fs*=.92;g.font=`400 ${fs}px ${FONT}`;const h=fs*1.7;let x=L,y=Y(Rr-4)+u*.25;
