@@ -18,9 +18,18 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 
 ---
 
-## Not live yet: branch `two-picks` (12/07–12/09)
+## Live: big screen update (PR #4, 12/11)
 
-**Needs:** a pull request into `main`, **and** the new `database.rules.json` published in the Firebase console. Without the new rules, phones on the live site can't send the second song or a typed-in song.
+- **Fakes never pair with real people,** and fake matches never reach phones or Firebase.
+- **Fakes are anonymous,** with no Instagram handles.
+- **The clear fake button** removes all fakes from the screen and turns auto crowd off. After a screen reload, auto crowd comes back on, so press it again.
+- **The sky follows Taiwan time,** is darker, and has no stars. Press **B** for a pure black sky.
+- **The floating diamond view stays longer** (16 s), the stray squares are gone, the lines to the center are easier to see, and the match card corners are sharp.
+- **Operator buttons** are hidden; press **H** to show them (or add `?ops=1`).
+
+## Live: two picks (12/07–12/09)
+
+**Check:** the latest `database.rules.json` must be published in the Firebase console. Without it, phones can't send the second song or a typed-in song (they show 請稍候幾秒再試).
 
 ### Phone page
 - **Two picks:** band + song, plus an optional second band + song. Each song list ends with **其他（自己輸入）**, which opens a box to type a song that isn't listed (max 40 characters).
