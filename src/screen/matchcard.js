@@ -11,23 +11,21 @@ const POOL_L='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&@*+=/<>',POOL_C='音旅夢風
 const glyph=c=>/\s/.test(c)?c:/[\u3040-\u30ff]/.test(c)?POOL_K[Math.random()*POOL_K.length|0]:/[^\x00-\x7F]/.test(c)?POOL_C[Math.random()*POOL_C.length|0]:POOL_L[Math.random()*POOL_L.length|0];
 const decode=(t,k)=>{const a=[...t],n=Math.floor(a.length*clamp(k,0,1));return a.slice(0,n).join('')+a.slice(n).map(glyph).join('');};
 // card rows: border · (band, song, song) per pick · city/age/sign · handle (.so) · #number · border  →  3×picks + 5 rows
-const cardRows=p=>3*picksOf(p).length+5,FORM=1.2,FORM_B=[14,7,4,2]; // FORM: seconds the outline takes to form; FORM_B: its pixel size per step
+const cardRows=p=>3*picksOf(p).length+5,FORM=1.2,FORM_B=[14,7,4,2]; // FORM: seconds the shape takes to form; FORM_B: its pixel size per step
 function drawCard(cv,p,t=99){const D=(txt,d,dur)=>decode(txt,(t-d)/(dur||.45)),W=cv.clientWidth,C=7,u=W/C,P=picksOf(p),Rr=cardRows(p),H=u*Rr,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const S=cardShape(p.id,C,Rr),G=S.g,col=p.band.col,ink=p.band.ink;
  const X=c=>Math.round(c*u),Y=r=>Math.round(r*u),on=(r,c)=>r>=0&&c>=0&&r<Rr&&c<C&&G[r][c];
- // forming (first FORM s): the outline renders like a coarse-to-fine preview, in FORM_B.length steps of pixel squares
- // (big → small, each step's pattern fixed so it only changes a few times), then settles into the clean line
- const fk=clamp(t/FORM,0,1),forming=fk<1;
- g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++)if(G[r][c])g.rect(X(c),Y(r),X(c+1)-X(c),Y(r+1)-Y(r));g.fillStyle=col;g.fill();
- const segs=[];for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(!G[r][c])continue; // [x1,y1,x2,y2,nx,ny]: border segment + outward normal
-  if(!on(r-1,c))segs.push([X(c),Y(r),X(c+1),Y(r),0,-1]);if(!on(r+1,c))segs.push([X(c),Y(r+1),X(c+1),Y(r+1),0,1]);
-  if(!on(r,c-1))segs.push([X(c),Y(r),X(c),Y(r+1),-1,0]);if(!on(r,c+1))segs.push([X(c+1),Y(r),X(c+1),Y(r+1),1,0]);}
- g.fillStyle=ink;
- if(!forming){g.beginPath();for(const[x1,y1,x2,y2,nx,ny]of segs){const o=-.75;g.moveTo(x1+nx*o,y1+ny*o);g.lineTo(x2+nx*o,y2+ny*o);}g.strokeStyle=ink;g.lineWidth=1.5;g.stroke();}
- else{const st=Math.min(FORM_B.length-1,Math.floor(fk*FORM_B.length)),B=FORM_B[st],q=rng(p.id*97+st*13+1),show=.55+.13*st,sn=v=>Math.floor(v/B)*B;
-  for(const[x1,y1,x2,y2,nx,ny]of segs){const len=Math.hypot(x2-x1,y2-y1),n=Math.ceil(len/B);
-   for(let i=0;i<n;i++){const keep=q()<show,f=(i+.5)/n;if(!keep)continue;g.fillRect(sn(x1+(x2-x1)*f-(nx?B/2:0)),sn(y1+(y2-y1)*f-(ny?B/2:0)),B,B);}
-   if(q()<.25*(1-fk))g.fillRect(sn(x1+(x2-x1)*q()+nx*B*2),sn(y1+(y2-y1)*q()+ny*B*2),B,B);}} // a few stray squares
+ // forming (first FORM s): the shape renders like a coarse-to-fine preview, colour blocks only: FORM_B.length steps of square
+ // pixels (big → small; a few blocks on the rim drop out, fixed per step), then the clean shape with its outline
+ const fk=clamp(t/FORM,0,1);
+ if(fk<1){const st=Math.min(FORM_B.length-1,Math.floor(fk*FORM_B.length)),B=FORM_B[st],q=rng(p.id*97+st*13+1),inS=(x,y)=>on(Math.floor(y/u),Math.floor(x/u));
+  g.fillStyle=col;for(let y=0;y<H;y+=B)for(let x=0;x<W;x+=B){const cx=x+B/2,cy=y+B/2,k=q();if(!inS(cx,cy))continue;
+   const rim=!inS(cx-B,cy)||!inS(cx+B,cy)||!inS(cx,cy-B)||!inS(cx,cy+B);if(rim&&k<.35-.08*st)continue;g.fillRect(x,y,B,B);}}
+ else{g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++)if(G[r][c])g.rect(X(c),Y(r),X(c+1)-X(c),Y(r+1)-Y(r));g.fillStyle=col;g.fill();
+  g.beginPath();for(let r=0;r<Rr;r++)for(let c=0;c<C;c++){if(!G[r][c])continue;
+   if(!on(r-1,c)){g.moveTo(X(c),Y(r)+.75);g.lineTo(X(c+1),Y(r)+.75);}if(!on(r+1,c)){g.moveTo(X(c),Y(r+1)-.75);g.lineTo(X(c+1),Y(r+1)-.75);}
+   if(!on(r,c-1)){g.moveTo(X(c)+.75,Y(r));g.lineTo(X(c)+.75,Y(r+1));}if(!on(r,c+1)){g.moveTo(X(c+1)-.75,Y(r));g.lineTo(X(c+1)-.75,Y(r+1));}}
+  g.strokeStyle=ink;g.lineWidth=1.5;g.stroke();}
  // all text inside the solid block with a clear margin: x from 1.35u to W-1.35u (the block starts at 1u), rows 1..Rr-2
  const L=u*1.35,maxW=W-u*2.7,fsm=Math.max(11,u*.32),fit=(t,f,wt)=>{g.font=`${wt} ${f}px Arial,${FONT}`;let x=t;while(g.measureText(x).width>maxW&&x.length>1)x=x.slice(0,-1);return x===t?t:x.slice(0,-1)+'…';};
  g.fillStyle=ink;g.textBaseline='top';
@@ -51,13 +49,6 @@ const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createEl
 function boxFace(el,p){el.style.setProperty('--c',p.band.col);el.style.setProperty('--k',p.band.ink);el.innerHTML='<canvas class="cv"></canvas><div class="so"></div>';
  el.querySelector('.so').style.top=((cardRows(p)-3+.15)/cardRows(p)*100)+'%'; /* the handle row, see cardRows */const cv=el.querySelector('canvas'),t0=performance.now();
  const run=()=>{const t=(performance.now()-t0)/1000;drawCard(cv,p,t);if(t<1.6)requestAnimationFrame(run);else drawCard(cv,p);};run();}
-// irregular stepped bar: clip the element to a rectangle with a few random STEP-px notches along each edge
-function stepBar(el,seed,STEP=5){const q=rng(seed),pts=[],n=()=>3+Math.floor(q()*3),xs=k=>Array.from({length:k},(_,i)=>((i+.3+q()*.4)/k*100).toFixed(1));
- let d=0;pts.push(`0 ${STEP}px`);for(const x of xs(n())){pts.push(`${x}% ${d}px`);d=d?0:STEP;pts.push(`${x}% ${d}px`);}pts.push(`100% ${d}px`);
- d=STEP;pts.push(`calc(100% - ${d}px) ${STEP}px`);for(const y of xs(2)){pts.push(`calc(100% - ${d}px) ${y}%`);d=d?0:STEP;pts.push(`calc(100% - ${d}px) ${y}%`);}pts.push(`calc(100% - ${d}px) calc(100% - ${STEP}px)`);
- d=0;pts.push(`100% calc(100% - ${d}px)`);for(const x of xs(n()).reverse()){pts.push(`${x}% calc(100% - ${d}px)`);d=d?0:STEP;pts.push(`${x}% calc(100% - ${d}px)`);}pts.push(`0 calc(100% - ${d}px)`);
- d=STEP;pts.push(`${d}px calc(100% - ${STEP}px)`);for(const y of xs(2).reverse()){pts.push(`${d}px ${y}%`);d=d?0:STEP;pts.push(`${d}px ${y}%`);}
- el.style.clipPath=`polygon(${pts.join(',')})`;}
 function scramble(el,text,ms=700,delay=0){const t0=performance.now()+delay;const step=()=>{const k=(performance.now()-t0)/ms;el.textContent=decode(text,k);if(k<1)requestAnimationFrame(step);};step();}
 
 // what phones get told about a match: public fields only; handles only when both opted in
@@ -68,7 +59,7 @@ function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
  BUS.publishMatch(publicMatch(a,b,s));
  boxFace(document.getElementById('mA'),a);boxFace(document.getElementById('mB'),b);
  const sp=sharedPicks(a,b),likes=sp.length?sp.map(x=>x.band.mono+' '+x.name):sharedBands(a,b).map(x=>x.mono);
- scramble(document.getElementById('mWhy'),'你們都喜歡 '+likes.join('、'),900,1300);stepBar(document.getElementById('mWhy'),a.id*31+b.id);const pe=document.getElementById('mPct');pe.innerHTML='<small>速配程度</small>0%';
+ scramble(document.getElementById('mWhy'),'你們都喜歡 '+likes.join('、'),900,1300);const pe=document.getElementById('mPct');pe.innerHTML='<small>速配程度</small>0%';
  mEl.classList.add('on');const t0=performance.now();const up=()=>{const k=clamp((performance.now()-t0)/1400,0,1);pe.innerHTML='<small>速配程度</small>'+Math.round(s*ease(k))+'%';if(k<1&&mEl.classList.contains('on'))requestAnimationFrame(up);};mTimers.push(setTimeout(up,500));
  if(bothReveal(a,b))mTimers.push(setTimeout(()=>{[['mA',a],['mB',b]].forEach(([id,p])=>{const so=document.querySelector('#'+id+' .so');so.innerHTML='<small>find me</small><span></span>';scramble(so.querySelector('span'),p.social);});},3000));
  a.twins.push(b);b.twins.push(a);EDGES.push({a:a.item,b:b.item,band:a.band,kind:3});
