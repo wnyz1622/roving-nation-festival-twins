@@ -54,24 +54,26 @@ let skyI=0,skyAt=performance.now(),skyZ=1;const skyFog=new THREE.Color(SKIES[0][
 function tickSky(dt,now){if(now-skyAt>SKY_HOLD*1000){skyAt=now;const prev=skyL[skyI];skyI=(skyI+1)%SKIES.length;const nx=skyL[skyI];nx.style.zIndex=++skyZ;nx.classList.add('on');
   setTimeout(()=>prev.classList.remove('on'),SKY_FADE*1000+200);skyFog.set(SKIES[skyI][3]);}
  scene.fog.color.lerp(skyFog,Math.min(1,dt*3/SKY_FADE));}
-// clouds: a few soft blobs, roughened by value noise, drifting slowly sideways; drawn as translucent white pixels where the
-// density beats a Bayer 8×8 threshold, on a low-res canvas scaled up without smoothing (abstract dither clouds over the sky)
-const CLOUD_PX=4,CLOUD_A=.16,CLOUD_V=6,BAY=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v=>(v+.5)/64);
-const cloudC=document.createElement('canvas');cloudC.id='clouds';document.getElementById('sky').append(cloudC);const cloudG=cloudC.getContext('2d');
-const CN=Float32Array.from({length:4096},()=>Math.random());
-function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>CN[((a&63)<<6)|(b&63)];
- const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
-let clouds=[],cloudImg=null,cloudLast=-1e9;
-function sizeClouds(){const W=Math.ceil(innerWidth/CLOUD_PX),H=Math.ceil(innerHeight/CLOUD_PX);cloudC.width=W;cloudC.height=H;cloudImg=cloudG.createImageData(W,H);
- clouds=Array.from({length:6},(_,i)=>({x:Math.random()*W*1.4-W*.2,y:H*(.12+Math.random()*.6),rx:W*(.12+Math.random()*.16),ry:H*(.05+Math.random()*.07),v:.5+Math.random()}));cloudLast=-1e9;}
-sizeClouds();addEventListener('resize',sizeClouds);
-function tickClouds(now){if(now-cloudLast<125)return;const W=cloudC.width,H=cloudC.height,dt=Math.min(1,(now-cloudLast)/1000);cloudLast=now;
- const px=new Uint32Array(cloudImg.data.buffer),on=(Math.round(CLOUD_A*255)<<24|0xffffff)>>>0,t=now/1000;
- for(const c of clouds){c.x+=c.v*CLOUD_V/CLOUD_PX*dt;if(c.x-c.rx*1.6>W){c.x=-c.rx*1.6;c.y=H*(.12+Math.random()*.6);}}
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=0;
-   for(const c of clouds){const dx=(x-c.x)/c.rx,dy=(y-c.y)/c.ry,q=dx*dx+dy*dy;if(q<2.6)d+=Math.exp(-q*1.4);}
-   if(d>.04)d*=.55+.9*vnoise(x*.09+t*.05,y*.16);px[y*W+x]=d>BAY[(y&7)*8+(x&7)]*1.1?on:0;}
- cloudG.putImageData(cloudImg,0,0);}
+// stars: dither pixel stars over the sky on a low-res canvas (STAR_PX) scaled up without smoothing. Most are single pixels,
+// some are small crosses, a few are sparkles with long dithered arms and a faint halo. Each twinkles at its own pace; how many
+// of a shape's pixels light up is decided by a Bayer 8×8 threshold, so fading arms break into dots.
+const STAR_PX=2,STAR_N=170,BAY=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v=>(v+.5)/64);
+const starC=document.createElement('canvas');starC.id='stars';document.getElementById('sky').append(starC);const starG=starC.getContext('2d');
+let stars=[],starImg=null,starLast=-1e9;
+function sizeStars(){const W=Math.ceil(innerWidth/STAR_PX),H=Math.ceil(innerHeight/STAR_PX);starC.width=W;starC.height=H;starImg=starG.createImageData(W,H);
+ stars=Array.from({length:STAR_N},()=>{const r=Math.random();return{x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H),k:r<.72?0:r<.93?1:2,
+  L:4+Math.floor(Math.random()*6),ph:Math.random()*6.28,sp:.6+Math.random()*1.8,b:.55+Math.random()*.45};});starLast=-1e9;}
+sizeStars();addEventListener('resize',sizeStars);
+const STAR_HI=0xf2ffffff,STAR_LO=0x80ffffff; // packed ABGR: white at 95% / 50%
+function tickStars(now){if(now-starLast<100)return;starLast=now;const W=starC.width,H=starC.height,px=new Uint32Array(starImg.data.buffer),t=now/1000;px.fill(0);
+ const put=(x,y,i,c)=>{if(x<0||y<0||x>=W||y>=H||i<=BAY[(y&7)*8+(x&7)])return;px[y*W+x]=c;};
+ for(const s of stars){const tw=s.b*(.6+.4*Math.sin(t*s.sp+s.ph)),{x,y}=s;
+  if(s.k===0){put(x,y,tw*1.3,STAR_HI);continue;}
+  put(x,y,1,STAR_HI);const L=s.k===1?2:s.L;
+  for(let r=1;r<=L;r++){const i=tw*(1-(r-1)/L)*1.2;put(x+r,y,i,STAR_HI);put(x-r,y,i,STAR_HI);put(x,y+r,i,STAR_HI);put(x,y-r,i,STAR_HI);}
+  if(s.k===2){for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]])put(x+dx,y+dy,tw*.8,STAR_LO);
+   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dy);if(d>1.5&&d<=3.2&&dx&&dy)put(x+dx,y+dy,tw*.45*(1-d/3.6),STAR_LO);}}}
+ starG.putImageData(starImg,0,0);}
 document.getElementById('glassBtn').onclick=e=>{const m=GU.uMode.value=(GU.uMode.value+1)%GLASS.length,sol=isSolid(m);e.target.textContent='diamond: '+GLASS[m];
  items.forEach(it=>{if(!it.mat)return;it.mat.transparent=!sol;it.mat.depthWrite=sol;it.mat.side=sol?THREE.FrontSide:THREE.DoubleSide;it.mat.needsUpdate=true;});};
 // operator buttons are hidden on the projection: H shows / hides them, or open the page with ?ops=1
@@ -83,7 +85,7 @@ const BOARD=document.getElementById('ticker');let BH=BOARD.offsetHeight;addEvent
 const tanH=Math.tan(25*Math.PI/180),dv=new V(),pv=new V(),camT=new V(),look=new V(),lookT=new V(),tip=document.getElementById('tip');
 let focusD=20,T=0,orbit=0,last=performance.now(),cur={x:0,y:0,r:0,a:0,hop:0,item:null};
 const prj=o=>{pv.copy(o.mesh.position).project(cam);if(pv.z>1)return null;const dist=cam.position.distanceTo(o.mesh.position);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,r:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42,rx:o.rad*o.mesh.scale.x/(dist*2*tanH)*innerHeight*.42};};
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);tickClouds(now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSky(dt,now);tickStars(now);GU.uTime.value=T;GU.uFog.value.copy(scene.fog.color);GU.uNear.value=scene.fog.near;GU.uFar.value=scene.fog.far;st.t+=dt;
  if(st.t>st.dur){if(st.mode==='arrival'){const {o,s}=st.p.age>=18?bestMatch(st.p):{o:null,s:0};if(o&&s>=MATCH_MIN){setMode('match',{a:st.p,b:o,s});}else setMode('drift');}else advance();}
  if(crowdOn&&(crowdT+=dt)>11){crowdT=0;arrive(randomProfile());}
  const m=st.mode,t=st.t;
