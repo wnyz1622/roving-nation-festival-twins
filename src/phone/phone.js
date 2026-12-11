@@ -58,11 +58,11 @@ function matchRow(m,n){const hit=n&&(m.a.id===n||m.b.id===n),hi=mineIn(m)||hit,y
 // your drink: SOURROOM menu style — numbered flavour row in its colour, the character, cold/hot + price
 // a recommendation, not a voucher (band genre → flavour, sign element → cold/hot)
 function drinkCard(D,p){const F=D.f,T=D.t;
- return `<div class="pdrink${F.inv?' inv':''}" style="--fc:${F.col}"><div class="k">為你推薦<span>${esc(BAR.name)}</span></div>
- <div class="pd-row"><div class="pd-n">${F.n}</div><div class="pd-name"><b>${F.zh}</b></div></div>
+ return `<div class="pdrink${F.inv?' inv':''}" style="--fc:${F.col}"><div class="k">為你推薦<small>(craft cola)</small><span>${esc(BAR.name)}</span></div>
+ <div class="pd-row"><div class="pd-n">${F.n}</div><div class="pd-name"><b>${F.zh}</b><small>${F.mark}(${esc(F.en)})</small></div></div>
  <div class="pd-art"><img src="${F.img}" alt="${esc(F.zh)}"></div>
  <div class="pd-price"><span>${T.zh}</span><b>${BAR.price}</b></div>
- <div class="pd-price foam"><span>${BAR.foam.zh}</span><b>${BAR.foam.price}</b></div>
+ <div class="pd-price foam"><span>${BAR.foam.zh}<i>！</i></span><b>${BAR.foam.price}</b></div>
 </div>`;}
 function renderPortal(){if(!me)return;view=portalTab==='all'?'all':'portal';const mm=matchLog.filter(mineIn),d=drinkOf(me),D=DRINKS[d];
  const tabs=`<div class="ptabs"><button class="${portalTab==='you'?'on':''}" data-t="you">你 · ${who(me)}${mm.length?' <i class="dot"></i>':''}</button><button class="${portalTab==='all'?'on':''}" data-t="all">配對 · ${matchLog.length}</button></div>`;

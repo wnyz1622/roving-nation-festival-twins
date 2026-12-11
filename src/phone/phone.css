@@ -44,18 +44,22 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 .mr .mw{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}.mr.hi .mw{color:#333}
 .pwait{border:2px solid var(--w);background:var(--k);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--y)}.pwait span{color:#999;font-size:12px}
 
-/* drink card: SOURROOM menu look — hard-edged blocks, flavour colour --fc (yellow classic / lilac juniper) */
-.pdrink{margin:0 0 12px;border:2px solid var(--w);overflow:hidden;text-align:center;background:var(--k);flex:none}
-.pdrink .k{display:flex;justify-content:space-between;padding:8px 12px;background:var(--w);color:var(--k);font-size:13px;font-weight:700}.pdrink .k span{font:900 13px Arial,sans-serif}
+/* drink card: SOURROOM menu look — hard-edged blocks, flavour colour --fc (yellow classic / lilac juniper)
+   type matched to the menu: heavy Noto Sans TC for Chinese, Archivo (free, OFL; assets/fonts, Latin-only subset) for Latin + numbers, expanded black for prices */
+@font-face{font-family:"Archivo RNF";src:url(assets/fonts/Archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+.pdrink{--zh:"Archivo RNF","Noto Sans TC",sans-serif;margin:0 0 12px;border:2px solid var(--w);overflow:hidden;text-align:center;background:var(--k);flex:none;font-family:var(--zh)}
+.pdrink .k{display:flex;align-items:baseline;justify-content:space-between;padding:7px 12px;background:var(--w);color:var(--k);font:900 17px var(--zh)}.pdrink .k span{font:900 15px var(--zh)}
+.pdrink .k small{font:500 13px var(--zh);margin-right:auto;margin-left:6px;color:var(--k)}
 .pd-row{display:flex;align-items:stretch;border-top:2px solid var(--w)}
-.pd-n{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:var(--k);color:var(--fc);font:900 30px/1 var(--num)}
-.pd-name{flex:1;background:var(--fc);color:var(--k);text-align:left;padding:8px 12px}.pd-name b{display:block;font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.2}.pd-name small{font-size:12px}
+.pd-n{flex:none;width:56px;display:flex;align-items:center;justify-content:center;background:var(--k);color:var(--fc);font:800 46px/1 var(--zh)}
+.pd-name{flex:1;background:var(--fc);color:var(--k);text-align:left;padding:6px 12px 8px}.pd-name b{display:block;font-size:42px;font-weight:700;letter-spacing:0;line-height:1.15}
+.pd-name small{display:block;font:500 13px/1.3 var(--zh);margin-top:2px}
 .pdrink.inv .pd-n{background:var(--fc);color:var(--k);border-right:2px solid var(--w)}.pdrink.inv .pd-name{background:var(--k);color:var(--fc)}
 .pd-art{background:#fff;padding:10px;border-top:2px solid var(--w)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
-.pd-price{display:flex;border-top:2px solid var(--w);background:var(--w);color:var(--k);text-align:left}.pd-price span{flex:1;padding:6px 12px;font-size:17px;font-weight:700}.pd-price em{font:11px Arial,sans-serif;font-style:normal;color:#555;margin-left:4px}
-.pd-price b{flex:none;width:76px;border-left:2px solid var(--k);display:flex;align-items:center;justify-content:center;font:900 22px var(--num)}
+.pd-price{display:flex;border-top:2px solid var(--w);background:var(--w);color:var(--k);text-align:left}.pd-price span{flex:1;padding:6px 12px;font:900 22px var(--zh)}
+.pd-price span i{display:inline-block;transform:skewX(-12deg);font-style:normal}
+.pd-price b{flex:none;width:96px;border-left:2px solid var(--k);display:flex;align-items:center;justify-content:center;font:900 30px var(--zh);font-stretch:125%}
 .pd-price.foam{background:var(--sky);border-top-color:var(--k)}
-.pdrink .k small{font-size:11px;margin-right:auto;margin-left:6px;color:#444}
 /* find-a-number box + the link to it under the form */
 .find{display:flex;align-items:stretch;border:2px solid var(--w);margin:0 0 10px;background:var(--w)}
 .find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num);border-right:2px solid var(--k)}
