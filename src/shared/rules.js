@@ -33,12 +33,14 @@ function cleanPick(bk,s,o){const band=bandByKey(bk);if(!band)return null;
  if(s===-1){const t=cleanOther(o);return normSong(t)?{band,song:-1,other:t}:null;}
  return isInt(s,0,band.songs.length-1)?{band,song:s,other:null}:null;}
 function cleanSubmission(d){if(!d||typeof d!=='object')return '資料空白';
+ const nickname=typeof d.nickname==='string'?d.nickname.trim().replace(/\s+/g,' '):'';
+ if(d.nickname!=null&&(!nickname||nickname.length>20||/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(nickname)))return '請輸入名字或暱稱（最多 20 字）';
  const p1=cleanPick(d.band,d.song,d.other);if(!p1)return '請選擇樂團與歌曲';
  let p2=null;if(d.band2){p2=cleanPick(d.band2,d.song2,d.other2);if(!p2)return '請選擇第二首歌，或略過第二個樂團';
   if(pickKey(p1.band,p1.song,p1.other)===pickKey(p2.band,p2.song,p2.other))return '請選兩首不同的歌';}
  if(!isInt(d.city,0,CITIES.length-1)||!isInt(d.sign,0,11))return '請選擇城市與星座';
  if(!isInt(d.age,10,99))return '請輸入年齡';
  let social=null;if(d.age>=18&&d.social){const h=String(d.social).trim().replace(/^@/,'');if(!HANDLE_RE.test(h))return 'IG 帳號只能有英文字母、數字、. 和 _';social='@'+h.toLowerCase();}
- const o={sid:String(d.sid||'').slice(0,40),day:p1.band.day,band:p1.band.key,song:p1.song};if(p1.other)o.other=p1.other;
+ const o={sid:String(d.sid||'').slice(0,40),day:p1.band.day,band:p1.band.key,song:p1.song};if(nickname)o.nickname=nickname;if(p1.other)o.other=p1.other;
  if(p2){o.band2=p2.band.key;o.song2=p2.song;if(p2.other)o.other2=p2.other;}
  return{...o,city:d.city,age:d.age,sign:d.sign,social,reveal:!!d.reveal&&!!social};}

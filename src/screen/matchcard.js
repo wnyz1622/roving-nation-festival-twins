@@ -10,7 +10,7 @@ function cardShape(seed,C,Rr){const q=rng(seed*131+7),g=[];for(let r=0;r<Rr;r++)
 const POOL_L='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&@*+=/<>',POOL_C='音旅夢風光山海火星雨夜森歌聲月雲野草燈',POOL_K='アイウエオカキクケコサシスセソタチツテト';
 const glyph=c=>/\s/.test(c)?c:/[\u3040-\u30ff]/.test(c)?POOL_K[Math.random()*POOL_K.length|0]:/[^\x00-\x7F]/.test(c)?POOL_C[Math.random()*POOL_C.length|0]:POOL_L[Math.random()*POOL_L.length|0];
 const decode=(t,k)=>{const a=[...t],n=Math.floor(a.length*clamp(k,0,1));return a.slice(0,n).join('')+a.slice(n).map(glyph).join('');};
-// card rows: border · (band, song, song) per pick · city/age/sign · handle (.so) · #number · border  →  3×picks + 5 rows
+// card rows: border · (band, song, song) per pick · name · city/age/sign / handle (.so) · border  →  3×picks + 5 rows
 const cardRows=p=>3*picksOf(p).length+5,FORM=1.2,FORM_N=4,FORM_LAG=.35; // FORM: seconds the shape takes to settle; FORM_N: shapes it passes through first; FORM_LAG: right card starts later
 // card info tags [background, text]: city white, age black, sign 酸室 yellow or marquee blue: one colour for both cards of a
 // match, never the one closest to either card's fill (no yellow on a yellow card, no blue on blue); if both clash, per card
@@ -40,12 +40,14 @@ function drawCard(cv,p,t=99,lag=0,sign=null){const D=(txt,d,dur)=>decode(txt,(t-
   for(;;){lines=wrap();if((lines.length<=2&&lines.every(l=>g.measureText(l).width<=maxW))||fs<u*.36)break;fs*=.92;}
   if(lines.length>2){lines=lines.slice(0,2);lines[1]=fit(lines[1]+'…',fs,500);}
   g.font=`500 ${fs}px Arial,${FONT}`;lines.forEach((l,j)=>g.fillText(D(l,.4+i*.2+j*.15,.6),L,Y(r0+1)+u*.25+j*fs*1.15));});
+ if(p.nickname){g.font=`700 ${u*.48}px Arial,${FONT}`;g.fillText(D(listenerLabel(p),.75,.35),L,Y(Rr-4)+u*.06,maxW);}
  // city / age / sign as tags, each on its own colour (TAGS: [background, text]) with a thin outline in the card's ink
  {let fs=fsm*1.05;const tx=[cityOf(p.city),p.age+'歲',signOf(p.sign)],gap=()=>fs*.45,pd=()=>fs*.6,tw=()=>{g.font=`400 ${fs}px ${FONT}`;return tx.reduce((s,x)=>s+g.measureText(x).width+2*pd(),0)+2*gap();};
-  while(tw()>maxW&&fs>9)fs*=.92;g.font=`400 ${fs}px ${FONT}`;const h=fs*1.7;let x=L,y=Y(Rr-4)+u*.25;
+  while(tw()>maxW&&fs>9)fs*=.92;g.font=`400 ${fs}px ${FONT}`;const h=fs*1.7;let x=L,y=Y(Rr-4)+u*(p.nickname?0.99:.38);
   const TG=tagsFor(p,sign);tx.forEach((s,i)=>{const w=g.measureText(s).width+2*pd();g.beginPath();g.roundRect(x+.5,y+.5,w-1,h-1,h/2);g.fillStyle=TG[i][0];g.fill();g.strokeStyle=ink;g.lineWidth=1;g.stroke();
-   g.fillStyle=TG[i][1];g.fillText(D(s,.8+i*.08,.5),x+pd(),y+(h-fs)/2+fs*.04-.5);x+=w+gap();});g.fillStyle=ink;}
- g.font=`700 ${fsm*1.25}px Arial,${FONT}`;g.fillText(D(who(p),1.05,.35),L,Y(Rr-2)+u*.24);}
+   g.fillStyle=TG[i][1];g.fillText(D(s,.95+i*.08,.5),x+pd(),y+(h-fs)/2+fs*.04-.5);x+=w+gap();});g.fillStyle=ink;}
+ if(!p.nickname){g.font=`700 ${u*.54}px Arial,${FONT}`;g.fillText(D(listenerLabel(p),1.25,.35),L,Y(Rr-2)+u*.23,maxW);}
+}
 // pre-rendered tag + info per listener (drawn once, then just scaled each frame — text is the expensive part)
 const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createElement('canvas'),g=c.getContext('2d'),col=p.band.col,l1=songName(p.band,p.song,p.other),l2=p.band.mono,f1=13*LS,f2=10*LS,pad=5*LS;
  g.font=`500 ${f1}px Arial,${FONT}`;const w1=g.measureText(l1).width;g.font=`400 ${f2}px Arial,${FONT}`;const w2=g.measureText(l2).width;
@@ -55,12 +57,12 @@ const LS=2.5;function labelOf(p){if(p.lbl)return p.lbl;const c=document.createEl
  g.font=`300 ${f2}px ${FONT}`;g.fillStyle=col;info.forEach((t,i)=>g.fillText(t,pad,th+pad+i*f2*1.6));return p.lbl={c,th};}
 function boxFace(el,p,lag=0,sign=null){ // lag: s the shape morph starts later (so the two cards don't change in sync); sign: tag colour
  el.style.setProperty('--c',p.band.col);el.style.setProperty('--k',p.band.ink);el.innerHTML='<canvas class="cv"></canvas><div class="so"></div>';
- el.querySelector('.so').style.top=((cardRows(p)-3+.15)/cardRows(p)*100)+'%'; /* the handle row, see cardRows */const cv=el.querySelector('canvas'),t0=performance.now();
+ el.querySelector('.so').style.top=((cardRows(p)-3+(p.nickname?0.95:.31))/cardRows(p)*100)+'%'; /* the handle row, see cardRows */const cv=el.querySelector('canvas'),t0=performance.now();
  const run=()=>{const t=(performance.now()-t0)/1000;drawCard(cv,p,t,lag,sign);if(t<Math.max(1.6,lag+FORM+.05))requestAnimationFrame(run);else drawCard(cv,p,99,0,sign);};run();}
 function scramble(el,text,ms=700,delay=0){const t0=performance.now()+delay;const step=()=>{const k=(performance.now()-t0)/ms;el.textContent=decode(text,k);if(k<1)requestAnimationFrame(step);};step();}
 
 // what phones get told about a match: public fields only; handles only when both opted in
-function publicMatch(a,b,s){const both=bothReveal(a,b),L=p=>({id:p.id,sid:p.sid,band:p.band.key,song:p.song,other:p.other,band2:p.band2&&p.band2.key,song2:p.song2,other2:p.other2,city:p.city,age:p.age,sign:p.sign,social:both?p.social:null});return{a:L(a),b:L(b),s};}
+function publicMatch(a,b,s){const both=bothReveal(a,b),L=p=>({id:p.id,nickname:p.nickname,sid:p.sid,band:p.band.key,song:p.song,other:p.other,band2:p.band2&&p.band2.key,song2:p.song2,other2:p.other2,city:p.city,age:p.age,sign:p.sign,social:both?p.social:null});return{a:L(a),b:L(b),s};}
 
 let mTimers=[];
 function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
@@ -69,10 +71,10 @@ function showMatch(a,b,s){mTimers.forEach(clearTimeout);mTimers=[];
  const sp=sharedPicks(a,b),likes=sp.length?sp.map(x=>x.band.mono+' - '+x.name):sharedBands(a,b).map(x=>x.mono);
  scramble(document.getElementById('mWhy'),'你們都喜歡 '+likes.join('、'),900,1300);const pe=document.getElementById('mPct');pe.innerHTML='<small>速配程度</small>0%';
  mEl.classList.add('on');const t0=performance.now();const up=()=>{const k=clamp((performance.now()-t0)/1400,0,1);pe.innerHTML='<small>速配程度</small>'+Math.round(s*ease(k))+'%';if(k<1&&mEl.classList.contains('on'))requestAnimationFrame(up);};mTimers.push(setTimeout(up,500));
- if(bothReveal(a,b))mTimers.push(setTimeout(()=>{[['mA',a],['mB',b]].forEach(([id,p])=>{const so=document.querySelector('#'+id+' .so');so.innerHTML='<small>find me</small><span></span>';scramble(so.querySelector('span'),p.social);});},3000));
+ if(bothReveal(a,b))mTimers.push(setTimeout(()=>{[['mA',a],['mB',b]].forEach(([id,p])=>{const so=document.querySelector('#'+id+' .so');scramble(so,p.social);});},3000));
  a.twins.push(b);b.twins.push(a);EDGES.push({a:a.item,b:b.item,band:a.band,kind:3});
- const nm=p=>who(p)+(bothReveal(a,b)?' '+esc(p.social):'');
- // 恭喜 #1234 和 #1111 配對成功～你們都喜歡上山的如夢石！速配程度 78% ♡♡♡  (♡ = 78→3, 88→4, 98→5, max 5)
+ const nm=p=>esc(listenerLabel(p))+(bothReveal(a,b)?' '+esc(p.social):'');
+ // 恭喜 小雨 和 Kai 配對成功～你們都喜歡上山的如夢石！速配程度 78% ♡♡♡  (♡ = 78→3, 88→4, 98→5, max 5)
  const liked=sharedPicks(a,b).map(x=>esc(x.band.mono)+'的'+esc(x.name)).join('、')||sharedBands(a,b).map(x=>esc(x.mono)).join('、');
  const hearts='♡'.repeat(clamp(Math.round((s-48)/10),1,5));
  const an=tagged('🎊<span class="c">狂</span><span class="c">賀</span>🎊',`恭喜 <b>${nm(a)}</b> 和 <b>${nm(b)}</b> 配對成功～你們都喜歡${liked}！速配程度 <b>${s}% ${hearts}</b>`,'m');an.real=!!(a.real&&b.real);annQ.unshift(an);bumpTicker();recentM.unshift(an);recentM.length=Math.min(recentM.length,RECENT_MAX);}

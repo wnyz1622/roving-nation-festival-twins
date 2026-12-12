@@ -5,6 +5,7 @@
       "$key": {
         ".write": "auth != null && (auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1' || (!data.exists() && (!root.child('last').child(auth.uid).exists() || now - root.child('last').child(auth.uid).val() > 15000)))",
         ".validate": "newData.hasChildren(['sid', 'day', 'band', 'song', 'city', 'age', 'sign', 'reveal', 'uid', 'ts'])",
+        "nickname": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
         "sid":    { ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 40" },
         "day":    { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3" },
         "band":   { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
@@ -35,6 +36,10 @@
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1'"
       }
+    },
+    "listeners": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === '7Yqe3WY4hNPF9uIhlcLdtKmntay1'"
     },
     "matches": {
       ".read": "auth != null",
