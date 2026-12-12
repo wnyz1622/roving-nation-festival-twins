@@ -33,12 +33,15 @@ const BUS=(()=>{
   if(ch)ch.onmessage=e=>{const {type,data}=e.data||{};(subs[type]||[]).forEach(f=>{try{f(data);}catch(err){console.error(err);}});};
   const send=(type,data)=>{if(ch)ch.postMessage({type,data});};
   const on=(type,f)=>{(subs[type]=subs[type]||[]).push(f);};
+  const listeners=[],history=[];
+  if(role==='screen')on('lookup',target=>send('snapshot',{target,listeners,history}));
   return{mode:'local',
    submit:d=>{send('submission',d);return Promise.resolve();},
    onSubmission:f=>on('submission',d=>f(d,false)),
-   joined:({sid,id})=>send('joined',{sid,id}),
+   joined:({sid,id,nickname})=>{send('joined',{sid,id});if(nickname){listeners.push({id,nickname});send('listener',{id,nickname});}},
+   onListener:f=>{const target=newSid();on('listener',f);on('snapshot',s=>{if(s.target===target){s.listeners.forEach(f);s.history.forEach(m=>(subs.match||[]).forEach(fn=>fn(m)));}});send('lookup',target);},
    onJoined:(sid,f)=>on('joined',d=>{if(d&&d.sid===sid)f(d);}),
-   publishMatch:m=>send('match',m),
+   publishMatch:m=>{history.push(m);send('match',m);},
    onMatch:f=>on('match',f),
    screenLogin:()=>Promise.resolve(),onScreenAuth:f=>f(true)};}
 
@@ -58,7 +61,8 @@ const BUS=(()=>{
     // everything already there is restored silently, then only new children count as arrivals
     ref.once('value').then(snap=>{const seen=new Set();snap.forEach(c=>{seen.add(c.key);f({...c.val(),key:c.key},true);});
      ref.on('child_added',c=>{if(seen.has(c.key))return;seen.add(c.key);f({...c.val(),key:c.key},false);},fail('submissions listener'));},fail('submissions read'));}),
-   joined:({sid,id,key})=>db.ref().update({['submissions/'+key+'/id']:id,['joined/'+sid]:id}).catch(fail('joined write')),
+   onListener:f=>signedIn().then(()=>db.ref('listeners').on('child_added',s=>f(s.val()),fail('listener read'))),
+   joined:({sid,id,key,nickname})=>db.ref().update({...(nickname?{['listeners/'+id]:{id,nickname}}:{}),['submissions/'+key+'/id']:id,['joined/'+sid]:id}).catch(fail('joined write')),
    onJoined:(sid,f)=>signedIn().then(()=>db.ref('joined/'+sid).on('value',s=>{if(s.exists())f({sid,id:s.val()});},fail('joined read'))),
    publishMatch:m=>{const clean=JSON.parse(JSON.stringify(m,(k,v)=>v===null?undefined:v));db.ref('matches').push({...clean,ts:TS}).catch(fail('match write'));},
    onMatch:f=>signedIn().then(()=>db.ref('matches').on('child_added',s=>f(s.val()),fail('matches read'))),

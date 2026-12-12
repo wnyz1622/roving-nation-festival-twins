@@ -3,7 +3,7 @@
 //   band/song = first pick (decides colour + position); band2/song2 = optional second pick (rules.js picksOf)
 //   real = came from a phone (bigger diamond, retired last). Demo/auto-crowd listeners have real:false.
 const profiles=[];let nextId=9001; /* demo / auto-crowd listeners are #9001+; real phone listeners get #0001+ (see director.js) */
-function addProfile(d){const p={id:d.id||nextId++,sid:d.sid||null,band:d.band,song:d.song,other:d.other||null,band2:d.band2||null,song2:d.song2,other2:d.other2||null,city:d.city,age:d.age,sign:d.sign,social:d.social||null,reveal:!!d.reveal&&d.age>=18,real:!!d.real,twins:[]};
+function addProfile(d){const p={id:d.id||nextId++,nickname:d.nickname||null,sid:d.sid||null,band:d.band,song:d.song,other:d.other||null,band2:d.band2||null,song2:d.song2,other2:d.other2||null,city:d.city,age:d.age,sign:d.sign,social:d.social||null,reveal:!!d.reveal&&d.age>=18,real:!!d.real,twins:[]};
  const q=rng(p.id*977+5),a=p.band.anchors[p.song>=0?p.song:p.band.songs.length];p.target=a.clone().addScaledVector(rdir(q),1.2+q()*2.4);
  p.item=makeDiamond(p);
  const prev=[...p.band.profiles].reverse().find(o=>pickKey(o.band,o.song,o.other)===pickKey(p.band,p.song,p.other));{const ps=p.band.profiles;if(ps.length)EDGES.push({a:ps[Math.floor(rng(p.id*3+1)()*ps.length)].item,b:p.item,band:p.band,kind:1});}if(prev)EDGES.push({a:prev.item,b:p.item,band:p.band,kind:2});

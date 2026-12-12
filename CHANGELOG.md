@@ -18,6 +18,14 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 
 ---
 
+## 12/12 — Nicknames and listener search
+
+- The phone form asks for a name or nickname first. Instagram stays optional. The footer links to @5our_room and @whnvr.co.
+- Search by name, listener number or mutually shared Instagram handle. Result cards show the pair, shared songs and score. Matching thresholds are unchanged.
+- Screen cards, announcements and the live log use nicknames. Older entries and demos without names keep their numbers. Clear Fake preserves real entries.
+- Added the adult listener directory and optional nickname field in Firebase rules. The operator reported publishing the rules on 12/12. Existing matches need no migration.
+- Added local sample matches for both pages. See README for preview links. Live two-phone verification is still pending.
+
 ## Live: 12/11 updates (merged to `main`)
 
 ### Big screen
@@ -38,7 +46,6 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 
 ## Live: branch `two-picks` (12/07–12/09, merged 12/11)
 
-**Still needs:** the new `database.rules.json` published in the Firebase console. Without the new rules, phones on the live site can't send the second song or a typed-in song.
 
 ### Phone page
 - **Two picks:** band + song, plus an optional second band + song. Each song list ends with **其他（自己輸入）**, which opens a box to type a song that isn't listed (max 40 characters).
@@ -102,11 +109,9 @@ Typed-in songs are compared ignoring capitals, spaces and punctuation. Under-18s
 Done: two-picks merged, top-10 songs, `PROMO` intro, QR code on the screen.
 Decided not to do: printed QR (the screen shows it), blocklist, drink card from the design file, font system.
 
-- [ ] **Publish `database.rules.json`** in the Firebase console (Realtime Database → Rules → Publish). Also check Authentication → Anonymous and Email/Password are on.
 - [ ] **Firebase plan:** the free plan allows **100 phones connected at once**. If more people will have the page open at the same time, upgrade to the pay-as-you-go plan; at this size it costs very little.
 - [ ] **Console access:** the whnvr Google account has no access to `rnf-festivaltwin`. Add it as Editor (Project settings → Users and permissions) or do the console steps yourself.
 - [ ] **End-to-end test:** sign in on the live screen, submit from 2 real phones with the same song, and check that the match shows on the screen and on both phones.
-- [ ] **Clear test data** (`submissions`, `matches`, `joined`, `last`) in the Firebase console before doors open.
 - [ ] **Show machine test:** projector/LED resolution, and tune `MAXP` and the pixel ratio if it stutters.
 - [ ] **Songs for 荒鳴 Wild Cry and 船山哲** (day 3, still "任何一首").
 

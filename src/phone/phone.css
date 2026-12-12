@@ -42,12 +42,16 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 .ptabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a3fc4;vertical-align:middle;margin-left:0;position:relative;top:-1px} /* match notification dot, royal blue like the screen's top marquee */
 .lab{font:900 13px Arial,sans-serif;letter-spacing:.08em;color:var(--y);margin:4px 0 6px}
 .mr{border:2px solid var(--w);padding:10px 12px;background:var(--k);margin-bottom:-2px}.mr.hi{background:var(--y);color:var(--k);border-color:var(--y)} /* my match: no white outline */
+.mr,.pwait{overflow-wrap:anywhere}.mr .mt b{min-width:0}.mr .mt span{flex:none;margin-left:8px}
 .mr .mt{display:flex;justify-content:space-between;font:900 16px Arial,sans-serif}.mr .mt span{color:var(--y)}.mr.hi .mt span{color:var(--k)}
 .mr .mw{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}.mr.hi .mw{color:#333}
 .pwait{background:var(--k);color:var(--sr);padding:16px 10px;text-align:center;line-height:1.7;font-size:15px;margin-bottom:10px}.pwait b{font:900 20px Arial,sans-serif;color:var(--sr)}.pwait span{color:var(--sr);opacity:.7;font-size:12px}
 
 /* drink card: rows cropped straight from the SOURROOM menu (assets/drinks/menu/, cut from menu-reference.jpg) so the type is theirs;
    only the 為你推薦 header is live text */
+.mr .mt b small{font-size:12px}
+.mr .mt span{text-align:right;font-size:19px}
+.mr .mt span small{display:block;font-size:10px}
 .mr+.pdrink{margin-top:14px} /* gap between my match and the drink card */
 .pdrink{--brown:#231816;margin:0 0 12px;border:0;overflow:hidden;text-align:center;background:var(--brown);flex:none} /* brown sampled from the menu; no outer border (it was invisible on the black page and made the card look narrower than the match rows); blocks separated by black lines */
 .pdrink .k{display:flex;align-items:baseline;padding:7px 12px;background:var(--sr);color:var(--k);font:900 17px "Noto Sans TC",sans-serif}
@@ -55,14 +59,17 @@ select:focus,input:focus{outline:3px solid var(--y);outline-offset:0}
 .pdrink .flat{display:inline-block;font-style:normal;transform:scale(1.06,.94);transform-origin:left center}
 .pd-m{display:block;width:100%;height:auto;border-top:3px solid var(--k)}
 .pd-art{background:#fff;padding:10px;border-top:3px solid var(--k)}.pd-art img{display:block;height:150px;width:100%;object-fit:contain}
-/* find-a-number box + the link to it under the form */
+/* search box + the link to it under the form */
 .find{display:flex;align-items:stretch;border:0;margin:0 0 10px;background:var(--w)}
-.find span{flex:none;width:44px;display:flex;align-items:center;justify-content:center;background:var(--y);color:var(--k);font:900 24px var(--num)}
 .find:focus-within{outline:3px solid var(--y);outline-offset:0}.find input:focus{outline:0} /* highlight the whole box, # included */
-.find input[type=text]{height:48px;font:900 20px var(--num);letter-spacing:.06em}
+.find input[type=text]{height:48px;font:500 16px Arial,sans-serif;width:100%}
 /* while empty the input itself takes the small placeholder font, so the hint sits centred instead of on the big digits' baseline */
 .find input[type=text]:placeholder-shown{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
 .find input::placeholder{font:400 13px "Noto Sans TC",Arial,sans-serif;letter-spacing:0}
 #phBody button.look{background:none;border:0;color:#bbb;font-size:13px;text-decoration:underline;padding:6px 0 14px;text-align:left}
 #phBody button.look small{font-size:11px}
 #fList .qhead+*{margin-top:10px}
+
+.ph-ig{display:flex;flex:none;border-top:1px dashed #888}
+.ph-ig a{flex:1;display:grid;place-items:center;min-height:44px;color:var(--w);font:700 14px Arial,sans-serif;text-decoration:none}
+.ph-ig a:is(:hover,:focus-visible,:active){background:var(--sr);color:var(--k)}

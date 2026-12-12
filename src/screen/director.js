@@ -21,7 +21,7 @@ BUS.onSubmission((raw,restoring)=>{const d=cleanSubmission(raw);if(typeof d==='s
  const old=Number.isInteger(raw.id)?raw.id:0,id=old||nextReal;nextReal=Math.max(nextReal,id+1);
  const pd={...hydrate(d),real:true,id};
  if(restoring)addProfile(pd);else arrive(pd);
- if(!old)BUS.joined({sid:d.sid,id,key:raw.key});});
+ if(!old)BUS.joined({sid:d.sid,id,nickname:d.age>=18?d.nickname:null,key:raw.key});});
 
 // operator buttons (top right)
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);}
@@ -174,3 +174,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tickSk
  {const tr=document.getElementById('trace'),txt=m==='overview'?`overview · ${profiles.length} listeners · ${NB} bands`:hl?`有${hl.profiles.length}位聽眾在聽${hl.mono}`:'';if(tr.textContent!==txt)tr.textContent=txt;}
  R.render(scene,cam);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+
+// Opt-in local preview, replay by refreshing the screen.
+if(BUS.mode==='local'&&new URLSearchParams(location.search).get('preview')==='1'){
+ const sample=(nickname,social,sign)=>addProfile({id:nextReal++,sid:'preview-'+sign,nickname,social,reveal:true,real:true,band:bands[0],song:0,age:24+sign,city:sign,sign});
+ const a=sample('小雨','@demo_rain',1),b=sample('Kai','@demo_kai',2);
+ setMode('match',{a,b,s:score(a,b),dur:30});}
