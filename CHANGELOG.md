@@ -18,6 +18,11 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 
 ---
 
+## 12/12: new SOURROOM menu
+
+- New menu photo (`assets/drinks/menu-reference.jpg`, yellow): drink 1 is now **辛香超經典**, cold/hot **160**, + yogurt foam **180** (iced only). `BAR` / `FLAVOURS` in `config.js` updated.
+- Re-cut every menu crop at the same positions: phone drink card (`assets/drinks/menu/`) and top marquee (`assets/marquee/`). `cold.jpg` / `hot.jpg` are composited from the 冷飲/熱飲 (ICED/HOT) row as 冷飲 (ICED) and 熱飲 (HOT).
+
 ## 12/12 — Nicknames and listener search
 
 - The phone form asks for a name or nickname first. Instagram stays optional. The footer links to @5our_room and @whnvr.co.
