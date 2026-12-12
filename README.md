@@ -79,7 +79,7 @@ Message shapes are documented at the top of `bus.js`.
 | search | file | controls |
 |---|---|---|
 | `const GENRE=` | config.js | band → genre bucket (used for matching + drinks) |
-| `function score(` / `reasons(` / `MATCH_MIN` | rules.js | match % rules: 2 shared songs 98, 1 shared typed-in song 88, 1 shared listed song 78 (= MATCH_MIN); no shared song is no match (2 shared bands 66, 1 shared band 55). Match shown at ≥78 |
+| `function score(` / `reasons(` / `MATCH_MIN` | rules.js | match % rules: 2 shared songs 98, 1 shared typed-in song 88, 1 shared listed song 78 (= MATCH_MIN), plus a small bonus for same city / sign / close age / another shared band (`bonus(`): 78–86, 88–96, 98–99; no shared song is no match (2 shared bands 66, 1 shared band 55). Match shown at ≥78 |
 | `cleanSubmission` | rules.js | input rules (ranges, age, handle format) — phone and screen both use it |
 | `BAR` / `FLAVOURS` / `TEMPS` | config.js | SOURROOM 酸室 menu: 2 flavours × cold/hot = 4 drinks, prices, yogurt-foam add-on, character art |
 | `FLAVOUR_OF` / `TEMP_OF` | config.js | pairing: band genre → flavour (classic or juniper), star-sign element → cold or hot |
