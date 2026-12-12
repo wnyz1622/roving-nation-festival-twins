@@ -69,8 +69,8 @@ function drinkCard(D,p){const F=D.f,T=D.t,M='assets/drinks/menu/';
  <img class="pd-m" src="${M+D.flavour}.jpg" alt="${F.n} ${esc(F.zh)} (${esc(F.en)})">
  <div class="pd-art"><img src="${F.img}" alt=""></div>
  <img class="pd-m" src="${M+D.temp}.jpg" alt="${T.zh} ${BAR.price}">
- <img class="pd-m foam" src="${M}foam.jpg" alt="${esc(BAR.foam.zh)} ${BAR.foam.price}">
-</div>`;}
+ ${D.temp==='hot'?'':`<img class="pd-m foam" src="${M}foam.jpg" alt="${esc(BAR.foam.zh)} ${BAR.foam.price}">`}
+</div>`;} // yogurt foam is iced only: no foam row on a hot drink
 const tabYou=()=>`我的配對${matchLog.some(mineIn)?' <i class="dot"></i>':''}`,tabAll=()=>`配對 · ${matchLog.length}`;
 // on the 配對 tab a new match refreshes the list only (keeps the search box focused), so update the tab labels too
 function refreshTabs(){const b=document.querySelectorAll('.ptabs button');if(b.length===2&&me){b[0].innerHTML=tabYou();b[1].innerHTML=tabAll();}}
