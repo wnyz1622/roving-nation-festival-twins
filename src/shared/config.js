@@ -15,19 +15,19 @@ const GENRE={'芒果醬 Mango Jump':'pop rock','Wendy Wander':'city pop & funk',
 
 // drink pairing — SOURROOM 酸室 craft cola (自製手工可樂). Menu photo: assets/drinks/menu-reference.jpg
 // 2 flavours × cold/hot = 4 drinks. Band genre picks the flavour, star-sign element picks cold or hot.
-const BAR={name:'酸室',logo:'assets/sourroom.png',price:180,foam:{zh:'+優格泡泡',en:'add yogurt foam',price:200}};
+const BAR={name:'酸室',logo:'assets/sourroom.png',price:160,foam:{zh:'+優格泡泡',en:'add yogurt foam (iced)',price:180}};
 // top marquee on the big screen (menu board / SOURROOM ad + credits). Edit the text here; empty strings are skipped.
 const PROMO={intro:'是一間在台中第五市場的特色調飲', // follows the 酸室 logo as one sentence
  credits:'created by',logo:'assets/wv_black.svg',handle:'@whnvr.co'};
 const FLAVOURS={
- classic:{n:1,zh:'酸室超經典',en:'super-duper classic cola',mark:'★',col:'#fce907',img:'assets/drinks/classic-lemon.png'},
+ classic:{n:1,zh:'辛香超經典',en:'super-duper classic cola',mark:'★',col:'#fce907',img:'assets/drinks/classic-lemon.png'},
  juniper:{n:2,zh:'草本杜松子',en:'juniper berry cola',mark:'●',col:'#d09acc',inv:true,img:'assets/drinks/classic-lemon.png'}};
 const TEMPS={cold:{zh:'冷飲',en:'cold'},hot:{zh:'熱飲',en:'hot'}};
 // genre → flavour (20 bands each with the current GENRE list)
 const FLAVOUR_OF={'indie rock':'classic','punk & heavy':'classic','pop rock':'juniper','city pop & funk':'juniper','indie pop & folk':'juniper'};
 // sign element → temperature (6 signs each)
 const TEMP_OF={fire:'hot',earth:'hot',air:'cold',water:'cold'};
-// DRINKS['classic-cold'] = { key, flavour, temp, f (flavour info), t (temp info), short: '超經典 冷飲' }
+// DRINKS['classic-cold'] = { key, flavour, temp, f (flavour info), t (temp info), short: '辛香超經典 冷飲' }
 const DRINKS={};for(const f in FLAVOURS)for(const t in TEMPS)DRINKS[f+'-'+t]={key:f+'-'+t,flavour:f,temp:t,f:FLAVOURS[f],t:TEMPS[t],short:FLAVOURS[f].zh.replace(/^酸室/,'')+' '+TEMPS[t].zh};
 
 // band colours (bright markers from the reference image, on the #29282B background): pink, orange, blue, green, yellow
