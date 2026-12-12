@@ -3,8 +3,11 @@
 
 // each listener picks 1 or 2 songs: band + song (index into band.songs), or song -1 + other (typed in: a song not on the list)
 //   listener: { band, song, other?, band2?, song2?, other2?, city, age, sign, ... }   band / band2 are band objects (keys on the wire)
-// match = at least one shared song. score: 2 shared songs 98 · 1 shared typed-in song 88 · 1 shared listed song 78
-//   (no shared song, not a match: 2 shared bands 66 · 1 shared band 55 · nothing 0). city, age, sign never change the score
+// match = at least one shared song. base score: 2 shared songs 98 · 1 shared typed-in song 88 · 1 shared listed song 78
+//   (no shared song, not a match: 2 shared bands 66 · 1 shared band 55 · nothing 0).
+// a match then gets a small bonus (bonus()) so not every match reads 78%: same city +3, same sign +3 (else same element +1),
+//   age within 3 years +2 (within 6 +1), another band in common +2. Capped per tier so tiers never overlap:
+//   1 listed song 78–86 · 1 typed-in song 88–96 · 2 songs 98–99. Only matches get it, so MATCH_MIN still means "shares a song".
 const MATCH_MIN=78;
 const normSong=t=>String(t||'').toLowerCase().normalize('NFKC').replace(/[\s\p{P}\p{S}]+/gu,'');
 const songName=(b,s,o)=>s>=0?b.songs[s]:o;
@@ -12,7 +15,16 @@ const pickKey=(b,s,o)=>b.key+':'+(s>=0?s:'o:'+normSong(o));
 const picksOf=p=>[[p.band,p.song,p.other],[p.band2,p.song2,p.other2]].filter(x=>x[0]).map(([band,song,other])=>({band,song,other:other||null,name:songName(band,song,other),key:pickKey(band,song,other)}));
 const sharedPicks=(a,b)=>{const k=new Set(picksOf(b).map(x=>x.key));return picksOf(a).filter(x=>k.has(x.key));};
 const sharedBands=(a,b)=>{const k=new Set(picksOf(b).map(x=>x.band));return [...new Set(picksOf(a).map(x=>x.band).filter(x=>k.has(x)))];};
-function score(a,b){const sp=sharedPicks(a,b);if(sp.length>=2)return 98;if(sp.length===1)return sp[0].song<0?88:78;const sb=sharedBands(a,b).length;return sb>=2?66:sb===1?55:0;}
+const BONUS_MAX=8;
+function bonus(a,b){const ok=Number.isInteger;let n=0;
+ if(ok(a.city)&&a.city===b.city)n+=3;
+ if(ok(a.sign)&&ok(b.sign))n+=a.sign===b.sign?3:SIGNS[a.sign][2]===SIGNS[b.sign][2]?1:0;
+ if(ok(a.age)&&ok(b.age)){const d=Math.abs(a.age-b.age);n+=d<=3?2:d<=6?1:0;}
+ if(sharedBands(a,b).length>=2)n+=2;return n;}
+function score(a,b){const sp=sharedPicks(a,b);
+ if(sp.length>=2)return 98+(bonus(a,b)>=5?1:0);
+ if(sp.length===1)return (sp[0].song<0?88:78)+Math.min(BONUS_MAX,bonus(a,b));
+ const sb=sharedBands(a,b).length;return sb>=2?66:sb===1?55:0;}
 // zh=true → Chinese (phone); the big screen uses English
 function reasons(a,b,zh){const L=zh?'都喜歡 ':'both like ',sp=sharedPicks(a,b);return sp.length?sp.map(x=>L+x.band.mono+' - '+x.name):sharedBands(a,b).map(x=>L+x.mono);}
 // band keys → band objects (phone and screen both get keys off the network)

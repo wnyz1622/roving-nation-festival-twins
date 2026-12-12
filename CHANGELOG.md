@@ -24,6 +24,10 @@ Edit only `src/`, `data/` and `assets/`, then run `python3 build.py`. `index.htm
 - Re-cut every menu crop at the same positions: phone drink card (`assets/drinks/menu/`) and top marquee (`assets/marquee/`). `cold.jpg` / `hot.jpg` are composited from the 冷飲/熱飲 (ICED/HOT) row as 冷飲 (ICED) and 熱飲 (HOT).
 - Phone drink card: the yogurt-foam row shows only on cold drinks (foam is iced only).
 
+## 12/12: match % varies a little (branch `score-variety`)
+
+Every match used to read 78%. Matching is unchanged (still needs a shared song, `MATCH_MIN` 78); the shown % now adds a small bonus (`bonus()` in `shared/rules.js`): same city +3, same sign +3 (else same element +1), age within 3 years +2 (within 6 +1), another band in common +2. Capped per tier so they never overlap: 1 listed song **78–86**, 1 typed-in song **88–96**, 2 songs **98–99**. The screen also prefers the partner with the higher % when several share the song. Marquee hearts follow the tier (3 / 4 / 5). Shared file changed: `rules.js`.
+
 ## 12/12 — Nicknames and listener search
 
 - The phone form asks for a name or nickname first. Instagram stays optional. The footer links to @5our_room and @whnvr.co.
